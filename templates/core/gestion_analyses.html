@@ -14,34 +14,6 @@
         </div>
     </div>
 
-    <!-- Filtres -->
-    <div class="filters-section">
-        <div class="filter-group">
-            <label>Catégorie:</label>
-            <select class="form-control" onchange="filterTable()" id="categoryFilter">
-                <option value="">Toutes les catégories</option>
-                <option value="BIOCHIMIE">Biochimie</option>
-                <option value="HEMATOLOGIE">Hématologie</option>
-                <option value="MICROBIOLOGIE">Microbiologie</option>
-                <option value="IMMUNOLOGIE">Immunologie</option>
-                <option value="SEROLOGIE">Sérologie</option>
-                <option value="HORMONOLOGIE">Hormonologie</option>
-            </select>
-        </div>
-        <div class="filter-group">
-            <label>Statut:</label>
-            <select class="form-control" onchange="filterTable()" id="statusFilter">
-                <option value="">Tous</option>
-                <option value="actif">Actif</option>
-                <option value="inactif">Inactif</option>
-            </select>
-        </div>
-        <div class="filter-group">
-            <label>Recherche:</label>
-            <input type="text" class="form-control" placeholder="Nom, code, description..." onkeyup="filterTable()" id="searchInput">
-        </div>
-    </div>
-
     <!-- Statistiques -->
     <div class="stats-grid">
         <div class="stat-card">
@@ -76,6 +48,34 @@
             <div class="stat-label">Prix Moyen</div>
         </div>
     </div>
+    
+    <!-- Filtres -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>Catégorie:</label>
+            <select class="form-control" onchange="filterTable()" id="categoryFilter">
+                <option value="">Toutes les catégories</option>
+                <option value="BIOCHIMIE">Biochimie</option>
+                <option value="HEMATOLOGIE">Hématologie</option>
+                <option value="MICROBIOLOGIE">Microbiologie</option>
+                <option value="IMMUNOLOGIE">Immunologie</option>
+                <option value="SEROLOGIE">Sérologie</option>
+                <option value="HORMONOLOGIE">Hormonologie</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Statut:</label>
+            <select class="form-control" onchange="filterTable()" id="statusFilter">
+                <option value="">Tous</option>
+                <option value="actif">Actif</option>
+                <option value="inactif">Inactif</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Recherche:</label>
+            <input type="text" class="form-control" placeholder="Nom, code, description..." onkeyup="filterTable()" id="searchInput">
+        </div>
+    </div>
 
     <div class="table-container">
         <div class="table-header">
@@ -100,8 +100,6 @@
                         <th>Catégorie</th>
                         <th>Prix</th>
                         <th>Délai</th>
-                        <th>Unité</th>
-                        <th>Équipement</th>
                         <th>Statut</th>
                         <th>Actions</th>
                     </tr>
@@ -142,14 +140,6 @@
                             {% if analyse.delai_heures > 0 %}
                             <br>
                             <small class="text-muted">{{ analyse.delai_jours }}j {{ analyse.delai_heures }}h</small>
-                            {% endif %}
-                        </td>
-                        <td>{{ analyse.unite_mesure|default:"-" }}</td>
-                        <td>
-                            {% if analyse.equipement_requis %}
-                                <small>{{ analyse.equipement_requis|truncatewords:3 }}</small>
-                            {% else %}
-                                <span class="text-muted">-</span>
                             {% endif %}
                         </td>
                         <td>

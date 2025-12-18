@@ -42,9 +42,7 @@
                     <tr>
                         <th>N° Demande</th>
                         <th>Patient</th>
-                        <th>Demandeur</th>
                         <th>Date</th>
-                        <th>Analyses</th>
                         <th>Statut</th>
                         <th>Actions</th>
                     </tr>
@@ -60,15 +58,7 @@
                                 <small>{{ demande.get_genre_patient_display }} • {{ demande.date_naissance_patient|timesince }}</small>
                             </div>
                         </td>
-                        <td>
-                            {{ demande.nom_demandeur }}
-                            <br>
-                            <small>{{ demande.telephone_demandeur }}</small>
-                        </td>
                         <td>{{ demande.date_demande|date:"d/m/Y H:i" }}</td>
-                        <td>
-                            <span class="badge badge-secondary">{{ demande.analyses.count }} analyses</span>
-                        </td>
                         <td>
                             <span class="badge badge-{{ demande.statut|lower }}">{{ demande.get_statut_display }}</span>
                         </td>

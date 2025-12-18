@@ -121,8 +121,6 @@
                         <th>Catégorie</th>
                         <th>Stock Actuel</th>
                         <th>Seuil Alerte</th>
-                        <th>Unité</th>
-                        <th>Fournisseur</th>
                         <th>Statut</th>
                         <th>Actions</th>
                     </tr>
@@ -141,7 +139,7 @@
                         </td>
                         <td>
                             <div class="stock-level">
-                                <strong>{{ item.article.quantite_stock }}</strong>
+                                <strong>{{ item.article.quantite_stock }} {{ item.article.unite }}</strong>
                                 <div class="progress" style="height: 6px; width: 80px; margin-top: 5px;">
                                     <div class="progress-bar 
                                         {% if item.statut == 'NORMAL' %}bg-success
@@ -153,8 +151,6 @@
                             </div>
                         </td>
                         <td>{{ item.article.quantite_seuil }}</td>
-                        <td>{{ item.article.unite }}</td>
-                        <td>{{ item.article.fournisseur|default:"-" }}</td>
                         <td>
                             {% if item.statut == 'NORMAL' %}
                                 <span class="text text-success">

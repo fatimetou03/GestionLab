@@ -14,33 +14,6 @@
         </div>
     </div>
 
-    <!-- Filtres -->
-    <div class="filters-section">
-        <div class="filter-group">
-            <label>Rôle:</label>
-            <select class="form-control" onchange="filterTable()" id="roleFilter">
-                <option value="">Tous les rôles</option>
-                <option value="ADMIN">Administrateur</option>
-                <option value="RESPONSABLE_STOCK">Responsable de stock</option>
-                <option value="TECHNICIEN">Technicien de labo</option>
-                <option value="CAISSIER">Caissier</option>
-                <option value="SPECIALISTE">Spécialiste médical</option>
-            </select>
-        </div>
-        <div class="filter-group">
-            <label>Statut:</label>
-            <select class="form-control" onchange="filterTable()" id="statusFilter">
-                <option value="">Tous</option>
-                <option value="actif">Actif</option>
-                <option value="inactif">Inactif</option>
-            </select>
-        </div>
-        <div class="filter-group">
-            <label>Recherche:</label>
-            <input type="text" class="form-control" placeholder="Nom, email, téléphone..." onkeyup="filterTable()" id="searchInput">
-        </div>
-    </div>
-
     <!-- Statistiques -->
     <div class="stats-grid">
         <div class="stat-card">
@@ -75,7 +48,33 @@
             <div class="stat-label">Spécialistes</div>
         </div>
     </div>
-
+    <!-- Filtres -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>Rôle:</label>
+            <select class="form-control" onchange="filterTable()" id="roleFilter">
+                <option value="">Tous les rôles</option>
+                <option value="ADMIN">Administrateur</option>
+                <option value="RESPONSABLE_STOCK">Responsable de stock</option>
+                <option value="TECHNICIEN">Technicien de labo</option>
+                <option value="CAISSIER">Caissier</option>
+                <option value="SPECIALISTE">Spécialiste médical</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Statut:</label>
+            <select class="form-control" onchange="filterTable()" id="statusFilter">
+                <option value="">Tous</option>
+                <option value="actif">Actif</option>
+                <option value="inactif">Inactif</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Recherche:</label>
+            <input type="text" class="form-control" placeholder="Nom, email, téléphone..." onkeyup="filterTable()" id="searchInput">
+        </div>
+    </div>
+    
     <div class="table-container">
         <div class="table-header">
             <h2 class="table-title">Liste des Utilisateurs</h2>
@@ -95,11 +94,8 @@
             <thead>
                 <tr>
                     <th>Nom Complet</th>
-                    <th>Nom d'utilisateur</th>
                     <th>Email</th>
                     <th>Rôle</th>
-                    <th>Téléphone</th>
-                    <th>Dernière connexion</th>
                     <th>Statut</th>
                     <th>Actions</th>
                 </tr>
@@ -129,7 +125,6 @@
                             </div>
                         </div>
                     </td>
-                    <td>{{ utilisateur.username }}</td>
                     <td>
                         {{ utilisateur.email }}
                         {% if utilisateur.is_superuser %}
@@ -142,14 +137,6 @@
                         </span>
                         {% if utilisateur.analyses_autorisees.exists %}
                         <br><small class="text-muted">{{ utilisateur.analyses_autorisees.count }} analyse(s)</small>
-                        {% endif %}
-                    </td>
-                    <td>{{ utilisateur.telephone|default:"-" }}</td>
-                    <td>
-                        {% if utilisateur.last_login %}
-                            {{ utilisateur.last_login|date:"d/m/Y H:i" }}
-                        {% else %}
-                            <span class="text-muted">Jamais</span>
                         {% endif %}
                     </td>
                     <td>
