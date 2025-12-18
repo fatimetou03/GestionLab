@@ -1,0 +1,53 @@
+classDiagram
+    class Utilisateur {
+        +String username
+        +String email
+        +String role
+        +Date date_embauche
+        +authentifier()
+        +get_analyses_autorisees()
+    }
+    
+    class Patient {
+        +String nom
+        +Date date_naissance
+        +String genre
+        +String adresse
+        +calculer_age()
+    }
+    
+    class DemandeAnalyse {
+        +String numero_demande
+        +String statut
+        +Date date_demande
+        +creer_numero_auto()
+        +calculer_prix_total()
+    }
+    
+    class TypeAnalyse {
+        +String code
+        +String nom
+        +Decimal prix
+        +String categorie
+        +get_delai_total()
+    }
+    
+    class Laboratoire {
+        +String nom
+        +String numero_identification
+        +String adresse
+        +configurer_parametres()
+    }
+    
+    class Article {
+        +String code
+        +String nom
+        +Integer quantite_stock
+        +get_statut_stock()
+    }
+
+    Utilisateur "1" -- "*" DemandeAnalyse : cree
+    Patient "1" -- "*" DemandeAnalyse : concerne
+    DemandeAnalyse "*" -- "*" TypeAnalyse : contient
+    Laboratoire "1" -- "*" Utilisateur : emploie
+    Article "*" -- "*" TypeAnalyse : utilise

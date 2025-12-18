@@ -1,0 +1,77 @@
+classDiagram
+    %% Entités principales
+    class Utilisateur {
+        -String username
+        -String password
+        -String email
+        -String role
+        -String telephone
+        -Date date_embauche
+        +Boolean is_active
+        +authenticate()
+        +has_perm()
+    }
+    
+    class Patient {
+        -String nom
+        -Date date_naissance
+        -String genre
+        -String adresse
+        -String telephone
+        +calculer_age()
+    }
+    
+    class Laboratoire {
+        -String nom
+        -String numero_identification
+        -String adresse
+        -String telephone
+        -String email
+        -Utilisateur directeur
+    }
+    
+    class DemandeAnalyse {
+        -String numero_demande
+        -Date date_demande
+        -String statut
+        -String renseignements_cliniques
+        +creer_numero()
+        +calculer_prix_total()
+    }
+    
+    class TypeAnalyse {
+        -String code
+        -String nom
+        -String categorie
+        -Decimal prix
+        -Integer delai_jours
+        -String unite_mesure
+        +get_delai_total()
+    }
+    
+    class LigneDemandeAnalyse {
+        -String resultat
+        -String valeur_normale
+        -String commentaire_technicien
+        -Date date_realisation
+        +est_termine()
+    }
+    
+    class Article {
+        -String code
+        -String nom
+        -String categorie
+        -Integer quantite_stock
+        -Integer quantite_seuil
+        -String fournisseur
+        +get_statut_stock()
+    }
+
+    %% Relations entre classes
+    Utilisateur "1" -- "*" DemandeAnalyse : cree
+    Patient "1" -- "*" DemandeAnalyse : concerne
+    DemandeAnalyse "1" -- "*" LigneDemandeAnalyse : contient
+    LigneDemandeAnalyse "1" -- "1" TypeAnalyse : correspond_a
+    Utilisateur "1" -- "*" LigneDemandeAnalyse : realise
+    TypeAnalyse "*" -- "*" Article : utilise
+    Laboratoire "1" -- "*" Utilisateur : emploie

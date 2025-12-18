@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Gestion des Utilisateurs</h1>
+        <div class="form-actions">
+            <a href="{% url 'ajouter_utilisateur' %}" class="btn btn-success">
+                <i class="fas fa-user-plus"></i> Ajouter un Utilisateur
+            </a>
+            <button class="btn btn-info" onclick="exporterUtilisateurs()">
+                <i class="fas fa-file-excel"></i> Exporter
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>Rôle:</label>
+            <select class="form-control" onchange="filterTable()" id="roleFilter">
+                <option value="">Tous les rôles</option>
+                <option value="ADMIN">Administrateur</option>
+                <option value="RESPONSABLE_STOCK">Responsable de stock</option>
+                <option value="TECHNICIEN">Technicien de labo</option>
+                <option value="CAISSIER">Caissier</option>
+                <option value="SPECIALISTE">Spécialiste médical</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Statut:</label>
+            <select class="form-control" onchange="filterTable()" id="statusFilter">
+                <option value="">Tous</option>
+                <option value="actif">Actif</option>
+                <option value="inactif">Inactif</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Recherche:</label>
+            <input type="text" class="form-control" placeholder="Nom, email, téléphone..." onkeyup="filterTable()" id="searchInput">
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-number">{{ total_utilisateurs }}</div>
+            <div class="stat-label">Utilisateurs Total</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-number">{{ admins_count }}</div>
+            <div class="stat-label">Administrateurs</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <div class="stat-number">{{ techniciens_count }}</div>
+            <div class="stat-label">Techniciens</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div class="stat-number">{{ specialistes_count }}</div>
+            <div class="stat-label">Spécialistes</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h2 class="table-title">Liste des Utilisateurs</h2>
+            <div class="table-actions">
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="imprimerTable()">
+                        <i class="fas fa-print"></i> Imprimer
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="reinitialiserFiltres()">
+                        <i class="fas fa-sync"></i> Réinitialiser
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class='table-responsive'>
+            <table class="table" id="utilisateursTable">
+            <thead>
+                <tr>
+                    <th>Nom Complet</th>
+                    <th>Nom d'utilisateur</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Téléphone</th>
+                    <th>Dernière connexion</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for utilisateur in utilisateurs %}
+                <tr data-role="{{ utilisateur.role }}" data-status="{% if utilisateur.is_active %}actif{% else %}inactif{% endif %}">
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {% if utilisateur.photo %}
+                                    <img src="{{ utilisateur.photo.url }}" alt="{{ utilisateur.get_full_name }}" class="avatar">
+                                {% else %}
+                                    <div class="avatar-default">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="user-details">
+                                <strong>{{ utilisateur.get_full_name }}</strong>
+                                {% if utilisateur.genre %}
+                                <br><small class="text-muted">{{ utilisateur.get_genre_display }}</small>
+                                {% endif %}
+                                {% if utilisateur.date_embauche %}
+                                <br><small class="text-muted">Embauché le {{ utilisateur.date_embauche|date:"d/m/Y" }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ utilisateur.username }}</td>
+                    <td>
+                        {{ utilisateur.email }}
+                        {% if utilisateur.is_superuser %}
+                        <br><small class="badge badge-danger">Superuser</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-role-{{ utilisateur.role|lower }}">
+                            {{ utilisateur.get_role_display }}
+                        </span>
+                        {% if utilisateur.analyses_autorisees.exists %}
+                        <br><small class="text-muted">{{ utilisateur.analyses_autorisees.count }} analyse(s)</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ utilisateur.telephone|default:"-" }}</td>
+                    <td>
+                        {% if utilisateur.last_login %}
+                            {{ utilisateur.last_login|date:"d/m/Y H:i" }}
+                        {% else %}
+                            <span class="text-muted">Jamais</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if utilisateur.is_active %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i> Actif
+                        </span>
+                        {% else %}
+                        <span class="badge badge-danger">
+                            <i class="fas fa-times-circle"></i> Inactif
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="table-actions-cell">
+                        <div class="btn-group">
+                            <a href="{% url 'modifier_utilisateur' utilisateur.id %}" class="btn btn-primary btn-sm" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'detail_utilisateur' utilisateur.id %}" class="btn btn-info btn-sm" title="Détails">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'toggle_utilisateur_activation' utilisateur.id %}" class="btn {% if utilisateur.is_active %}btn-warning{% else %}btn-success
+                            {% endif %} btn-sm" title="Désactiver">
+                            {% if utilisateur.is_active %}
+                                <i class="fas fa-user-slash"></i>
+                                </a>
+                            {% else %}
+                                <i class="fas fa-user-check"></i>
+                            {% endif %}
+                            </a>
+                            {% if utilisateur.id != request.user.id %}
+                                <button type="button" class="btn btn-danger btn-sm" title="Supprimer"
+                                        onclick="confirmDelete('{{ utilisateur.get_full_name }}', '{% url 'supprimer_utilisateur' utilisateur.id %}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            {% else %}
+                                <button type="button" class="btn btn-secondary btn-sm" title="Vous ne pouvez pas vous supprimer" disabled>
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center no-data">
+                        <i class="fas fa-users fa-2x mb-2" style="color: #6c757d;"></i>
+                        <br>
+                        Aucun utilisateur trouvé
+                        <br>
+                        <a href="{% url 'ajouter_utilisateur' %}" class="btn btn-success btn-sm mt-2">
+                            <i class="fas fa-user-plus"></i> Ajouter le premier utilisateur
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        
+    </div>
+
+    <!-- Pagination -->
+    {% if utilisateurs.has_other_pages %}
+    <div class="pagination-container">
+        <nav aria-label="Pagination">
+            <ul class="pagination">
+                {% if utilisateurs.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ utilisateurs.previous_page_number }}">Précédent</a>
+                </li>
+                {% endif %}
+
+                {% for num in utilisateurs.paginator.page_range %}
+                    {% if utilisateurs.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if utilisateurs.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ utilisateurs.next_page_number }}">Suivant</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal de confirmation -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirmation de suppression</h3>
+        <p>Êtes-vous sûr de vouloir supprimer l'utilisateur "<span id="itemName"></span>" ?</p>
+        <p class="text-danger"><small>Cette action est irréversible. Toutes les données associées seront perdues.</small></p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const role = document.getElementById('roleFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        
+        const rows = document.querySelectorAll('#utilisateursTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const rowRole = row.getAttribute('data-role');
+            const rowStatus = row.getAttribute('data-status');
+            
+            const matchSearch = text.includes(search);
+            const matchRole = !role || rowRole === role;
+            const matchStatus = !status || rowStatus === status;
+            
+            row.style.display = (matchSearch && matchRole && matchStatus) ? '' : 'none';
+        });
+    }
+
+    function confirmDelete(name, url) {
+        document.getElementById('itemName').textContent = name;
+        document.getElementById('confirmDelete').onclick = function() {
+            window.location.href = url;
+        };
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+    }
+
+    function exporterUtilisateurs() {
+        alert('Export des utilisateurs en cours...');
+        // Implémentation future pour l'export Excel/PDF
+    }
+
+    function imprimerTable() {
+        window.print();
+    }
+
+    function reinitialiserFiltres() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('roleFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+        filterTable();
+    }
+
+    // Tri des colonnes
+    document.addEventListener('DOMContentLoaded', function() {
+        const headers = document.querySelectorAll('#utilisateursTable th');
+        headers.forEach((header, index) => {
+            if (index < 7) { // Exclure la colonne Actions
+                header.style.cursor = 'pointer';
+                header.addEventListener('click', () => {
+                    sortTable(index);
+                });
+            }
+        });
+    });
+
+    function sortTable(columnIndex) {
+        alert('Tri de la colonne ' + (columnIndex + 1) + ' - Fonctionnalité à implémenter');
+    }
+</script>
+{% endblock %} 
+
+
+
+

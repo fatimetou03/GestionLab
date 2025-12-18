@@ -1,0 +1,51 @@
+<aside class="smart-sidebar">
+    <div class="sidebar-header">
+        <h2 class="logo">SMART</h2>
+    </div>
+    
+    <nav class="sidebar-nav">
+        <a href="{% url 'dashboard' %}" class="nav-item {% if request.path == '/' %}active{% endif %}">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+        </a>
+        
+        <a href="{% url 'gestion_utilisateurs' %}" class="nav-item {% if 'utilisateurs' in request.path %}active{% endif %}">
+            <i class="fas fa-users"></i>
+            <span>Gestion des utilisateurs</span>
+        </a>
+        
+        <a href="{% url 'information_labo' %}" class="nav-item {% if 'information' in request.path %}active{% endif %}">
+            <i class="fas fa-info-circle"></i>
+            <span>Information du labo</span>
+        </a>
+
+        <a href="{% url 'gestion_specialites' %}" class="nav-item {% if 'specialites' in request.path %}active{% endif %}">
+            <i class="fas fa-user-md"></i>
+            <span>Gestion des spécialistes</span>
+        </a>
+        
+        <a href="{% url 'gestion_analyses' %}" class="nav-item {% if 'analyses' in request.path %}active{% endif %}">
+            <i class="fas fa-flask"></i>
+            <span>Type des analyses</span>
+        </a>
+        <a href="{% url 'gestion_demandes_analyse' %}" class="nav-item {% if 'demandes' in request.path %}active{% endif %}">
+            <i class="fas fa-clipboard-list"></i>
+            <span>Demandes d'analyse</span>
+        </a>
+        <a href="{% url 'suivie_stock' %}" class="nav-item {% if 'articles' in request.path %}active{% endif %}">
+            <i class="fas fa-cube"></i>
+            <span>Suivie du stock(Articles)</span>
+        </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span>{{ request.user.get_full_name }}</span>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+        </a>
+    </div>
+</aside>
+        

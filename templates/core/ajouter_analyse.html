@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Nouvelle Analyse</h1>
+        <div class="form-actions">
+            <a href="{% url 'gestion_analyses' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <form method="post" class="form-section">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Informations de Base</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Nom de l'analyse *</label>
+                    {{ form.nom }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Code de l'analyse *</label>
+                    {{ form.code }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Catégorie *</label>
+                    {{ form.categorie }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Prix (MRU) *</label>
+                    {{ form.prix }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Délais et Mesures</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Délai de réalisation</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label class="form-label">Jours</label>
+                            {{ form.delai_jours }}
+                        </div>
+                        <div>
+                            <label class="form-label">Heures</label>
+                            {{ form.delai_heures }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Unité de mesure</label>
+                    {{ form.unite_mesure }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Équipement requis</label>
+                    {{ form.equipement_requis }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Réactif/Consommable</label>
+                    {{ form.reactif_consommable }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Description et Commentaires</h3>
+            
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Commentaires</label>
+                {{ form.commentaire }}
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <a href="{% url 'gestion_analyses' %}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

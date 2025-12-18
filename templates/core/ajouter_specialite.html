@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Ajouter une Spécialité</h1>
+        <div class="form-actions">
+            <a href="{% url 'gestion_specialites' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <form method="post" class="form-section">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Informations de la Spécialité</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Nom de la spécialité *</label>
+                    {{ form.nom }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Code *</label>
+                    {{ form.code }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Responsable</label>
+                    {{ form.responsable }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    {{ form.description }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Analyses Associées</h3>
+                <p class="text-muted">Sélectionnez les analyses associées à cette spécialité</p>
+                
+                <div class="checkbox-group">
+                    {% for analyse in form.analyses_associees.field.queryset %}
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="analyses_associees" value="{{ analyse.id }}"
+                               {% if analyse in form.instance.analyses_associees.all %}checked{% endif %}>
+                        <span>{{ analyse.nom }} ({{ analyse.code }})</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <a href="{% url 'gestion_specialites' %}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

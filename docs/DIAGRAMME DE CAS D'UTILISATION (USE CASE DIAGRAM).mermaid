@@ -1,0 +1,43 @@
+graph TB
+    subgraph "Administrateur"
+        A1[Gérer utilisateurs]
+        A2[Gérer analyses]
+        A3[Gérer demandes]
+        A4[Gérer stocks]
+        A5[Reporting]
+        A6[Configuration]
+    end
+    
+    subgraph "Technicien"
+        T1[Saisir résultats]
+        T2[Consulter demandes]
+        T3[Vérifier stock]
+        T4[Gérer profil]
+    end
+    
+    subgraph "Spécialiste Médical"
+        S1[Valider résultats]
+        S2[Gérer spécialités]
+        S3[Consulter statistiques]
+        S4[Interpréter résultats]
+    end
+    
+    subgraph "Patient/Médecin"
+        P1[Créer demande]
+        P2[Suivre état]
+        P3[Consulter résultats]
+        P4[Télécharger rapport]
+    end
+    
+    subgraph "Responsable Stock"
+        R1[Gérer articles]
+        R2[Ajuster stock]
+        R3[Générer commandes]
+        R4[Configurer alertes]
+    end
+    
+    subgraph "Caissier"
+        C1[Enregistrer paiement]
+        C2[Générer facture]
+        C3[Consulter historique]
+    end

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Détails de la Demande</h1>
+        <div class="form-actions">
+            <a href="{% url 'gestion_demandes_analyse' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            {% if demande.statut == 'NOUVELLE' %}
+            <a href="{% url 'changer_statut_demande' demande.id %}?statut=EN_COURS" class="btn btn-warning">
+                <i class="fas fa-play"></i> Commencer
+            </a>
+            {% elif demande.statut == 'EN_COURS' %}
+            <a href="{% url 'changer_statut_demande' demande.id %}?statut=TERMINEE" class="btn btn-success">
+                <i class="fas fa-check"></i> Terminer
+            </a>
+            {% endif %}
+            <a href="{% url 'modifier_demande_analyse' demande.id %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-section">
+            <h3>Informations Générales</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Numéro de demande</div>
+                    <div class="info-value">{{ demande.numero_demande }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Statut</div>
+                    <div class="info-value">
+                        <span class="badge badge-{{ demande.statut|lower }}">{{ demande.get_statut_display }}</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date de création</div>
+                    <div class="info-value">{{ demande.date_demande|date:"d/m/Y H:i" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Créée par</div>
+                    <div class="info-value">{{ demande.created_by.get_full_name }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Informations du Demandeur</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Nom du demandeur</div>
+                    <div class="info-value">{{ demande.nom_demandeur }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Téléphone</div>
+                    <div class="info-value">{{ demande.telephone_demandeur }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-section">
+            <h3>Informations du Patient</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Nom du patient</div>
+                    <div class="info-value">{{ demande.nom_patient }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Genre</div>
+                    <div class="info-value">{{ demande.get_genre_patient_display }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date de naissance</div>
+                    <div class="info-value">{{ demande.date_naissance_patient|date:"d/m/Y" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Âge</div>
+                    <div class="info-value">{{ demande.date_naissance_patient|timesince }}</div>
+                </div>
+                <div class="info-item full-width">
+                    <div class="info-label">Adresse</div>
+                    <div class="info-value">{{ demande.adresse_patient }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Analyses Demandées</h3>
+        
+        <div class="table-container table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Nom de l'analyse</th>
+                        <th>Prix</th>
+                        <th>Délai</th>
+                        <th>Résultat</th>
+                        <th>Technicien</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ligne in demande.lignes.all %}
+                    <tr>
+                        <td><strong>{{ ligne.analyse.code }}</strong></td>
+                        <td>{{ ligne.analyse.nom }}</td>
+                        <td>{{ ligne.analyse.prix }} MRU</td>
+                        <td>{{ ligne.analyse.delai_total }}</td>
+                        <td>
+                            {% if ligne.resultat %}
+                                <span class="badge badge-success">Disponible</span>
+                            {% else %}
+                                <span class="badge badge-warning">En attente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if ligne.technicien %}
+                                {{ ligne.technicien.get_full_name }}
+                            {% else %}
+                                <span class="text-muted">Non assigné</span>
+                            {% endif %}
+                        </td>
+                        <td class="table-actions-cell">
+                            {% if not ligne.resultat %}
+                            <a href="{% url 'saisir_resultat' ligne.id %}" class="btn btn-primary btn-sm" title="Saisir résultat">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% else %}
+                            <a href="{% url 'voir_resultat' ligne.id %}" class="btn btn-info btn-sm" title="Voir résultat">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="total-section" style="margin-top: 1rem; text-align: right;">
+            <h4>Total: {{ demande.total_prix }} MRU</h4>
+        </div>
+    </div>
+
+    {% if demande.renseignements_cliniques %}
+    <div class="form-section">
+        <h3>Renseignements Cliniques</h3>
+        <div class="clinical-info">
+            {{ demande.renseignements_cliniques|linebreaks }}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

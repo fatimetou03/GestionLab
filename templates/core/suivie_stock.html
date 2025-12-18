@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Gestion du Stock & Articles</h1>
+        <div class="form-actions">
+            <a href="{% url 'ajouter_article' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nouvel Article
+            </a>
+            <button class="btn btn-info" onclick="genererRapportStock()">
+                <i class="fas fa-file-pdf"></i> Rapport Stock
+            </button>
+        </div>
+    </div>
+
+    <!-- Alertes stock bas -->
+    <div class="alertes-section">
+        {% for item in articles_avec_stats %}
+            {% if item.statut == 'ALERTE' %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Stock Bas:</strong> {{ item.article.nom }} ({{ item.article.code }}) - 
+                {{ item.article.quantite_stock }} {{ item.article.unite }} restant(s)
+                <span class="text text-warning">ALERTE</span>
+            </div>
+            {% elif item.statut == 'RUPTURE' %}
+            <div class="alert alert-danger">
+                <i class="fas fa-times-circle"></i>
+                <strong>Rupture de Stock:</strong> {{ item.article.nom }} ({{ item.article.code }}) - 
+                Stock épuisé
+                <span class="text text-danger">RUPTURE</span>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Statistiques rapides -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-number">{{ total_articles }}</div>
+            <div class="stat-label">Articles Total</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-number">{{ articles_normal }}</div>
+            <div class="stat-label">Stock Normal</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-number">{{ articles_alerte }}</div>
+            <div class="stat-label">En Alerte</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-number">{{ articles_rupture }}</div>
+            <div class="stat-label">En Rupture</div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>Catégorie:</label>
+            <select class="form-control" onchange="filterTable()" id="categoryFilter">
+                <option value="">Toutes</option>
+                <option value="REACTIF">Réactif</option>
+                <option value="CONSOMMABLE">Consommable</option>
+                <option value="EQUIPEMENT">Équipement</option>
+                <option value="MEDICAMENT">Médicament</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Statut:</label>
+            <select class="form-control" onchange="filterTable()" id="statusFilter">
+                <option value="">Tous</option>
+                <option value="NORMAL">Normal</option>
+                <option value="ALERTE">Alerte</option>
+                <option value="RUPTURE">Rupture</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Recherche:</label>
+            <input type="text" class="form-control" placeholder="Nom ou code..." onkeyup="filterTable()" id="searchInput">
+        </div>
+    </div>
+
+    <!-- Tableau des articles -->
+    <div class="table-container">
+        <div class="table-header">
+            <h2 class="table-title">Inventaire des Articles</h2>
+            <div class="table-actions">
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="exporterExcel()">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="imprimerTable()">
+                        <i class="fas fa-print"></i> Imprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class=' table-responsive'>
+            <table class="table" id="stockTable">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Nom</th>
+                        <th>Catégorie</th>
+                        <th>Stock Actuel</th>
+                        <th>Seuil Alerte</th>
+                        <th>Unité</th>
+                        <th>Fournisseur</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in articles_avec_stats %}
+                    <tr data-category="{{ item.article.categorie }}" data-status="{{ item.statut }}">
+                        <td><strong>{{ item.article.code }}</strong></td>
+                        <td>
+                            <div class="article-info">
+                                <strong>{{ item.article.nom }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text text-info">{{ item.article.get_categorie_display }}</span>
+                        </td>
+                        <td>
+                            <div class="stock-level">
+                                <strong>{{ item.article.quantite_stock }}</strong>
+                                <div class="progress" style="height: 6px; width: 80px; margin-top: 5px;">
+                                    <div class="progress-bar 
+                                        {% if item.statut == 'NORMAL' %}bg-success
+                                        {% elif item.statut == 'ALERTE' %}bg-warning
+                                        {% else %}bg-danger{% endif %}" 
+                                        style="width: {{ item.pourcentage_stock }}%">
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.article.quantite_seuil }}</td>
+                        <td>{{ item.article.unite }}</td>
+                        <td>{{ item.article.fournisseur|default:"-" }}</td>
+                        <td>
+                            {% if item.statut == 'NORMAL' %}
+                                <span class="text text-success">
+                                    <i class="fas fa-check"></i> Normal
+                                </span>
+                            {% elif item.statut == 'ALERTE' %}
+                                <span class="text text-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> Alerte
+                                </span>
+                            {% else %}
+                                <span class="text text-danger">
+                                    <i class="fas fa-times"></i> Rupture
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="table-actions-cell">
+                            <div class="btn-group">
+                                <a href="{% url 'modifier_article' item.article.id %}" class="btn btn-primary btn-sm" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'ajuster_stock' item.article.id %}" class="btn btn-warning btn-sm" title="Ajuster stock">
+                                    <i class="fas fa-boxes"></i>
+                                </a>
+                                <button type="button" class="btn btn-info btn-sm" title="Historique">
+                                    <i class="fas fa-history"></i>
+                                </button>
+                                {% if request.user.is_superuser or request.user.role == 'RESPONSABLE_STOCK' %}
+                                <button type="button" class="btn btn-danger btn-sm" title="Supprimer"
+                                        onclick="confirmDelete('{{ item.article.nom }}', '{% url 'supprimer_article' item.article.id %}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center no-data">
+                            <i class="fas fa-box-open fa-2x mb-2" style="color: #6c757d;"></i>
+                            <br>
+                            Aucun article en stock
+                            <br>
+                            <a href="{% url 'ajouter_article' %}" class="btn btn-success btn-sm mt-2">
+                                <i class="fas fa-plus"></i> Ajouter le premier article
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Résumé du stock -->
+    {% comment %} <div class="summary-section">
+        <div class="summary-card">
+            <h4>Résumé du Stock</h4>
+            <div class="summary-content">
+                <div class="summary-item">
+                    <span class="summary-label">Valeur totale estimée:</span>
+                    <span class="summary-value">{{ valeur_totale|default:"0" }} MRU</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Articles à réapprovisionner:</span>
+                    <span class="summary-value">{{ articles_a_commander }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Dernière mise à jour:</span>
+                    <span class="summary-value">{% now "d/m/Y à H:i" %}</span>
+                </div>
+            </div>
+        </div>
+    </div> {% endcomment %}
+</div>
+
+<!-- Modal de confirmation -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirmation de suppression</h3>
+        <p>Êtes-vous sûr de vouloir supprimer l'article "<span id="itemName"></span>" ?</p>
+        <p class="text-danger"><small>Cette action est irréversible.</small></p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const category = document.getElementById('categoryFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    
+    const rows = document.querySelectorAll('#stockTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const rowCategory = row.getAttribute('data-category');
+        const rowStatus = row.getAttribute('data-status');
+        
+        const matchSearch = text.includes(search);
+        const matchCategory = !category || rowCategory === category;
+        const matchStatus = !status || rowStatus === status;
+        
+        row.style.display = (matchSearch && matchCategory && matchStatus) ? '' : 'none';
+    });
+}
+
+function confirmDelete(name, url) {
+    document.getElementById('itemName').textContent = name;
+    document.getElementById('confirmDelete').onclick = function() {
+        window.location.href = url;
+    };
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function genererRapportStock() {
+    alert('Génération du rapport PDF en cours...');
+    // Implémentation future pour générer un PDF
+}
+
+function exporterExcel() {
+    alert('Export Excel en cours...');
+    // Implémentation future pour l'export Excel
+}
+
+function imprimerTable() {
+    window.print();
+}
+
+// Fermer la modal en cliquant en dehors
+window.onclick = function(event) {
+    const modal = document.getElementById('deleteModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+</script>
+
+<style>
+.alertes-section .alert {
+    margin-bottom: 10px;
+    padding: 10px 15px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid #007bff;
+}
+
+.stat-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #007bff;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.filters-section {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.table-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.table-header {
+    padding: 20px;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-title {
+    margin: 0;
+}
+
+.stock-level .progress {
+    background-color: #e9ecef;
+    border-radius: 3px;
+}
+
+.table-actions-cell .btn-group {
+    display: flex;
+    gap: 2px;
+}
+
+.table-actions-cell .btn {
+    padding: 4px 8px;
+}
+
+.summary-section {
+    margin-top: 20px;
+}
+
+.summary-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 400px;
+    max-width: 90%;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.no-data {
+    padding: 40px !important;
+    color: #6c757d;
+}
+</style>
+{% endblock %}

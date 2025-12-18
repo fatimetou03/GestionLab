@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Nouvelle Demande d'Analyse</h1>
+        <div class="form-actions">
+            <a href="{% url 'gestion_demandes_analyse' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <form method="post" class="form-section">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Informations du Demandeur</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Nom du demandeur *</label>
+                    {{ form.nom_demandeur }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Téléphone *</label>
+                    {{ form.telephone_demandeur }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Informations du Patient</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Nom du patient *</label>
+                    {{ form.nom_patient }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Genre *</label>
+                    {{ form.genre_patient }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Adresse et Date</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Adresse du patient *</label>
+                    {{ form.adresse_patient }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Date de naissance *</label>
+                    {{ form.date_naissance_patient }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Analyses Demandées</h3>
+                <p class="text-muted">Sélectionnez les analyses à réaliser</p>
+                
+                <div class="checkbox-group">
+                    {% for analyse in form.analyses.field.queryset %}
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="analyses" value="{{ analyse.id }}"
+                               data-prix="{{ analyse.prix }}">
+                        <span>
+                            {{ analyse.nom }} ({{ analyse.code }})
+                            <br>
+                            <small class="text-muted">{{ analyse.prix }} MRU • {{ analyse.delai_total }}</small>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                
+                <div class="total-section" style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                    <strong>Total: <span id="totalPrix">0</span> MRU</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Renseignements Cliniques</h3>
+            <div class="form-group">
+                {{ form.renseignements_cliniques }}
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Enregistrer la Demande
+            </button>
+            <a href="{% url 'gestion_demandes_analyse' %}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('input[name="analyses"]');
+    const totalElement = document.getElementById('totalPrix');
+    
+    function updateTotal() {
+        let total = 0;
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                total += parseFloat(checkbox.getAttribute('data-prix'));
+            }
+        });
+        totalElement.textContent = total.toFixed(2);
+    }
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateTotal);
+    });
+    
+    updateTotal();
+});
+</script>
+{% endblock %}

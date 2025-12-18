@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Demandes d'Analyse</h1>
+        <div class="form-actions">
+            <a href="{% url 'nouvelle_demande_analyse' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nouvelle Demande
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>Statut:</label>
+            <select class="form-control" onchange="filterTable()" id="statusFilter">
+                <option value="">Tous</option>
+                <option value="NOUVELLE">Nouvelle</option>
+                <option value="EN_COURS">En cours</option>
+                <option value="TERMINEE">Terminée</option>
+                <option value="ANNULEE">Annulée</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Date:</label>
+            <input type="date" class="form-control" id="dateFilter" onchange="filterTable()">
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h2 class="table-title">Liste des Demandes</h2>
+            <div class="table-actions">
+                <input type="text" class="search-input" placeholder="Search here..." onkeyup="filterTable()" id="searchInput">
+            </div>
+        </div>
+        <div class=' table-responsive'>
+            <table class="table" id="demandesTable">
+                <thead>
+                    <tr>
+                        <th>N° Demande</th>
+                        <th>Patient</th>
+                        <th>Demandeur</th>
+                        <th>Date</th>
+                        <th>Analyses</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for demande in demandes %}
+                    <tr data-status="{{ demande.statut }}" data-date="{{ demande.date_demande|date:'Y-m-d' }}">
+                        <td><strong>{{ demande.numero_demande }}</strong></td>
+                        <td>
+                            <div class="patient-info">
+                                <strong>{{ demande.nom_patient }}</strong>
+                                <br>
+                                <small>{{ demande.get_genre_patient_display }} • {{ demande.date_naissance_patient|timesince }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {{ demande.nom_demandeur }}
+                            <br>
+                            <small>{{ demande.telephone_demandeur }}</small>
+                        </td>
+                        <td>{{ demande.date_demande|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <span class="badge badge-secondary">{{ demande.analyses.count }} analyses</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ demande.statut|lower }}">{{ demande.get_statut_display }}</span>
+                        </td>
+                        <td class="table-actions-cell">
+                            <a href="{% url 'detail_demande_analyse' demande.id %}" class="btn btn-info btn-sm" title="Détails">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'modifier_demande_analyse' demande.id %}" class="btn btn-primary btn-sm" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if demande.statut == 'NOUVELLE' %}
+                            <a href="{% url 'changer_statut_demande' demande.id %}?statut=EN_COURS" class="btn btn-warning btn-sm" title="Commencer">
+                                <i class="fas fa-play"></i>
+                            </a>
+                            {% elif demande.statut == 'EN_COURS' %}
+                            <a href="{% url 'changer_statut_demande' demande.id %}?statut=TERMINEE" class="btn btn-success btn-sm" title="Terminer">
+                                <i class="fas fa-check"></i>
+                            </a>
+                            {% endif %}
+                            <button type="button" class="btn btn-danger btn-sm" title="Supprimer"
+                                    onclick="confirmDelete('{{ demande.numero_demande }}', '{% url 'supprimer_demande_analyse' demande.id %}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center no-data">
+                            Aucune demande trouvée
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirmation de suppression</h3>
+        <p>Êtes-vous sûr de vouloir supprimer la demande "<span id="itemName"></span>" ?</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const status = document.getElementById('statusFilter').value;
+    const date = document.getElementById('dateFilter').value;
+    
+    const rows = document.querySelectorAll('#demandesTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const rowStatus = row.getAttribute('data-status');
+        const rowDate = row.getAttribute('data-date');
+        
+        const matchSearch = text.includes(search);
+        const matchStatus = !status || rowStatus === status;
+        const matchDate = !date || rowDate === date;
+        
+        row.style.display = (matchSearch && matchStatus && matchDate) ? '' : 'none';
+    });
+}
+
+function confirmDelete(name, url) {
+    document.getElementById('itemName').textContent = name;
+    document.getElementById('confirmDelete').onclick = function() {
+        window.location.href = url;
+    };
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+</script>
+{% endblock %}

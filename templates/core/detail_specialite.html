@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Détails de la Spécialité</h1>
+        <div class="form-actions">
+            <a href="{% url 'gestion_specialites' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            <a href="{% url 'modifier_specialite' specialite.id %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-section">
+            <h3>Informations Générales</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Nom</div>
+                    <div class="info-value">{{ specialite.nom }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Code</div>
+                    <div class="info-value"><code>{{ specialite.code }}</code></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Responsable</div>
+                    <div class="info-value">
+                        {% if specialite.responsable %}
+                            {{ specialite.responsable.get_full_name }}
+                        {% else %}
+                            <span class="text-muted">Non assigné</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date de création</div>
+                    <div class="info-value">{{ specialite.date_creation|date:"d/m/Y H:i" }}</div>
+                </div>
+                {% if specialite.description %}
+                <div class="info-item full-width">
+                    <div class="info-label">Description</div>
+                    <div class="info-value">{{ specialite.description }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Analyses Associées</h3>
+        
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Nom</th>
+                        <th>Catégorie</th>
+                        <th>Prix</th>
+                        <th>Délai</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for analyse in specialite.analyses_associees.all %}
+                    <tr>
+                        <td><strong>{{ analyse.code }}</strong></td>
+                        <td>{{ analyse.nom }}</td>
+                        <td>
+                            <span class="badge badge-info">{{ analyse.get_categorie_display }}</span>
+                        </td>
+                        <td>{{ analyse.prix }} MRU</td>
+                        <td>{{ analyse.delai_total }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center no-data">
+                            Aucune analyse associée
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block auth_content%}
+<div class='login-container'>
+    <div class="d-flex align-items-stretch ">
+        <div class=" login-card login-left d-flex flex-column justify-content-center align-items-start p-5">
+            <div class="login-header login-brand mb-4 text-center w-100">
+                <h1 class="login-title fw-bold">SmartLab</h1>
+                <p class="login-subtitle">Système de Gestion de Laboratoire</p>
+            </div>
+            
+            <form id="loginForm" method="post" class="w-100 login-form" >
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label class="form-label">Nom d'utilisateur:</label>
+                    <input type="text" name="username" class="form-control" placeholder="Entrez votre nom d'utilisateur" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mot de passe:</label>
+                    <input type="password" name="password" class="form-control" placeholder="Entrez votre mot de passe" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-login">
+                    Se connecter
+                </button>
+            </form>
+            <div class="login-footer">
+                <p>Vous n'avez pas de compte? 
+                    <a  href="mailto:ahmedmaouloudc12911@gmail.com" class="btn btn-sm btn-outline  register-link ">
+                <i class="fas fa-envelopeme-1"></i>Contacter le support
+                </a>
+                </p>
+            </div>
+        </div>
+        <div class='login-right'>
+                {% load static %}
+                <img alt="Laboratory technician wearing purple gloves holding a metal cylindrical component; lab workspace, cool-toned lighting"
+                    class="w-100 h-100 object-cover" src="{% static 'images/login-logo.png' %}"/>
+        </div>
+    </div>
+</div>
+{% endblock%}

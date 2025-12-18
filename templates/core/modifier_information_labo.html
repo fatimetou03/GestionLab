@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Modifier Information du Labo</h1>
+        <div class="form-actions">
+            <a href="{% url 'information_labo' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="form-section">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Informations Générales</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Nom du laboratoire *</label>
+                    {{ form.nom }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Numéro d'identification *</label>
+                    {{ form.numero_identification }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Directeur médical</label>
+                    {{ form.directeur }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Logo</label>
+                    {{ form.logo }}
+                    {% if laboratoire.logo %}
+                    <div style="margin-top: 0.5rem;">
+                        <img src="{{ laboratoire.logo.url }}" alt="Logo" style="max-width: 150px; max-height: 150px;">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Coordonnées</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Adresse *</label>
+                    {{ form.adresse }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Téléphone *</label>
+                    {{ form.telephone }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    {{ form.email }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Horaires d'ouverture</label>
+                    {{ form.horaires_ouverture }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <a href="{% url 'information_labo' %}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

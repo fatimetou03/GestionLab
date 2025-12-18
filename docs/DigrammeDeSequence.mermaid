@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant S as Secrétaire
+    participant SYS as Système
+    participant T as Technicien
+    participant B as Biologiste
+    participant P as Patient
+    
+    Note over S: Création demande d'analyse
+    S->>SYS: Saisie informations patient
+    S->>SYS: Sélection des analyses
+    SYS->>SYS: Génération numéro automatique
+    SYS->>SYS: Calcul prix total
+    SYS->>T: Notification nouvelle analyse
+    
+    Note over T: Réalisation des analyses
+    T->>SYS: Consultation analyses assignées
+    T->>SYS: Saisie des résultats
+    SYS->>SYS: Validation format résultats
+    SYS->>B: Notification validation requise
+    
+    Note over B: Validation médicale
+    B->>SYS: Consultation résultats
+    B->>SYS: Validation/Rejet résultats
+    alt Résultats validés
+        SYS->>SYS: Génération rapport final
+        SYS->>P: Notification résultats disponibles
+    else Résultats rejetés
+        SYS->>T: Notification corrections nécessaires
+    end
+    
+    Note over P: Consultation résultats
+    P->>SYS: Authentification
+    P->>SYS: Consultation résultats
+    SYS->>P: Affichage rapport final

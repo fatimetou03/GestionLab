@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block page_title %}Modifier l'Analyse{% endblock %}
+
+{% block header_actions %}
+<div class="btn-group">
+    <a href="{% url 'detail_analyse' analyse.id %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Retour
+    </a>
+    <a href="{% url 'gestion_analyses' %}" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-list me-1"></i>Liste
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-vial me-2"></i>Modifier l'Analyse : {{ analyse.nom }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Informations de base -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Informations de Base
+                                </h6>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Nom de l'analyse *</label>
+                                    {{ form.nom }}
+                                    {% if form.nom.errors %}
+                                    <div class="text-danger small">{{ form.nom.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Code de l'analyse *</label>
+                                    {{ form.code }}
+                                    {% if form.code.errors %}
+                                    <div class="text-danger small">{{ form.code.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Catégorie *</label>
+                                    {{ form.categorie }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Prix (MRU) *</label>
+                                    {{ form.prix }}
+                                    {% if form.prix.errors %}
+                                    <div class="text-danger small">{{ form.prix.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Délais et mesures -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-clock me-2"></i>Délais et Mesures
+                                </h6>
+                                
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Délai (jours) *</label>
+                                            {{ form.delai_jours }}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Délai (heures)</label>
+                                            {{ form.delai_heures }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Unité de mesure</label>
+                                    {{ form.unite_mesure }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Équipement requis</label>
+                                    {{ form.equipement_requis }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Réactif/Consommable</label>
+                                    {{ form.reactif_consommable }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <!-- Description et commentaires -->
+                            <div class="col-12">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-file-alt me-2"></i>Description et Commentaires
+                                </h6>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Description</label>
+                                    {{ form.description }}
+                                    <div class="form-text">
+                                        Décrivez brièvement l'analyse, son objectif et son importance clinique.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Commentaires</label>
+                                    {{ form.commentaire }}
+                                    <div class="form-text">
+                                        Informations supplémentaires pour les techniciens (précautions, notes techniques, etc.).
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statut -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="actif" 
+                                           id="actif" {% if analyse.actif %}checked{% endif %}>
+                                    <label class="form-check-label fw-bold" for="actif">
+                                        Analyse active
+                                    </label>
+                                    <div class="form-text">
+                                        Si désactivé, cette analyse n'apparaîtra pas dans la liste des analyses disponibles pour les nouvelles demandes.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save me-1"></i>Enregistrer les modifications
+                                        </button>
+                                        <a href="{% url 'detail_analyse' analyse.id %}" class="btn btn-secondary">
+                                            <i class="fas fa-times me-1"></i>Annuler
+                                        </a>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-danger" 
+                                            onclick="confirmerSuppression()">
+                                        <i class="fas fa-trash me-1"></i>Supprimer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation pour la suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation de suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'analyse "<strong>{{ analyse.nom }}</strong>" ?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Attention:</strong> Cette analyse est utilisée dans 
+                    <strong>{{ analyse.demandeanalyse_set.count }}</strong> demande(s). 
+                    La suppression est irréversible.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <a href="{% url 'supprimer_analyse' analyse.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i>Supprimer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmerSuppression() {
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+// Calcul automatique du délai total
+document.addEventListener('DOMContentLoaded', function() {
+    const delaiJours = document.querySelector('input[name="delai_jours"]');
+    const delaiHeures = document.querySelector('input[name="delai_heures"]');
+    const delaiTotal = document.createElement('div');
+    delaiTotal.className = 'form-text text-info';
+    delaiJours.parentNode.appendChild(delaiTotal);
+
+    function updateDelaiTotal() {
+        const jours = parseInt(delaiJours.value) || 0;
+        const heures = parseInt(delaiHeures.value) || 0;
+        let total = '';
+        
+        if (jours > 0 && heures > 0) {
+            total = `Délai total: ${jours}j ${heures}h`;
+        } else if (jours > 0) {
+            total = `Délai total: ${jours}j`;
+        } else if (heures > 0) {
+            total = `Délai total: ${heures}h`;
+        } else {
+            total = 'Délai total: non spécifié';
+        }
+        
+        delaiTotal.textContent = total;
+    }
+
+    delaiJours.addEventListener('input', updateDelaiTotal);
+    delaiHeures.addEventListener('input', updateDelaiTotal);
+    updateDelaiTotal();
+
+    // Validation côté client
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const nom = document.querySelector('input[name="nom"]').value.trim();
+        const code = document.querySelector('input[name="code"]').value.trim();
+        const prix = document.querySelector('input[name="prix"]').value.trim();
+        
+        if (!nom || !code || !prix) {
+            e.preventDefault();
+            alert('Veuillez remplir tous les champs obligatoires (*)');
+            return false;
+        }
+
+        if (parseFloat(prix) < 0) {
+            e.preventDefault();
+            alert('Le prix ne peut pas être négatif');
+            return false;
+        }
+    });
+});
+</script>
+
+<style>
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control, .form-select, .form-check-input {
+    border-radius: 8px;
+}
+
+.form-text {
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}

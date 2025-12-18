@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Ajouter un Utilisateur</h1>
+        <div class="form-actions">
+            <a href="{% url 'gestion_utilisateurs' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="form-section">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Informations Personnelles</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Nom complet *</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        {{ form.first_name }}
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Genre</label>
+                    {{ form.genre }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">NNI</label>
+                    {{ form.nni }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Adresse</label>
+                    {{ form.adresse }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Informations de Connexion</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Nom d'utilisateur *</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    {{ form.email }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mot de passe *</label>
+                    {{ form.password1 }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Confirmation du mot de passe *</label>
+                    {{ form.password2 }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Rôle et Accès</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Rôle *</label>
+                    {{ form.role }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Téléphone</label>
+                    {{ form.telephone }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Date d'embauche</label>
+                    <input type="date" name="date_embauche" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Analyses Autorisées</h3>
+                <p class="text-muted">Sélectionnez les analyses que cet utilisateur peut réaliser</p>
+                
+                <div class="checkbox-group">
+                    {% for analyse in form.analyses_autorisees.field.queryset %}
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="analyses_autorisees" value="{{ analyse.id }}">
+                        <span>{{ analyse.nom }} ({{ analyse.code }})</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <a href="{% url 'gestion_utilisateurs' %}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

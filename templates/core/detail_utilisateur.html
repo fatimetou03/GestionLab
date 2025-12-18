@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block page_title %}Détails de l'Utilisateur{% endblock %}
+
+{% block header_actions %}
+<div class="btn-group">
+    <a href="{% url 'gestion_utilisateurs' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Retour
+    </a>
+    <a href="{% url 'modifier_utilisateur' utilisateur.id %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-edit me-1"></i>Modifier
+    </a>
+    <a href="{% url 'toggle_utilisateur_activation' utilisateur.id %}" 
+        class="btn {% if utilisateur.is_active %}btn-warning{% else %}btn-success{% endif %} btn-sm" title="Désactiver">
+        {% if utilisateur.is_active %}
+            <i class="fas fa-user-slash"></i>
+            </a>
+        {% else %}
+            <i class="fas fa-user-check"></i>
+        {% endif %}
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid fade-in">
+    <div class="row">
+        <!-- Informations principales -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>Informations Personnelles
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted" width="40%">Nom complet:</td>
+                                    <td class="h5 text-primary">{{ utilisateur.get_full_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Nom d'utilisateur:</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ utilisateur.username }}</span>
+                                        {% if utilisateur.is_superuser %}
+                                        <span class="badge bg-danger ms-1">Superuser</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Email:</td>
+                                    <td>{{ utilisateur.email|default:"Non renseigné" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Genre:</td>
+                                    <td>
+                                        {% if utilisateur.genre %}
+                                            {{ utilisateur.get_genre_display }}
+                                        {% else %}
+                                            <span class="text-muted">Non renseigné</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted" width="40%">Rôle:</td>
+                                    <td>
+                                        <span class="badge bg-role-{{ utilisateur.role|lower }}">
+                                            {{ utilisateur.get_role_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Statut:</td>
+                                    <td>
+                                        {% if utilisateur.is_active %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>Actif
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times-circle me-1"></i>Inactif
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Téléphone:</td>
+                                    <td>{{ utilisateur.telephone|default:"Non renseigné" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">NNI:</td>
+                                    <td>{{ utilisateur.nni|default:"Non renseigné" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Adresse -->
+                    {% if utilisateur.adresse %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6 class="fw-bold text-muted mb-2">Adresse:</h6>
+                            <div class="border rounded p-3 bg-light">
+                                {{ utilisateur.adresse|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Informations de compte -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-calendar me-2"></i>Dates Importantes
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted">Date d'inscription:</td>
+                                    <td>{{ utilisateur.date_joined|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Dernière connexion:</td>
+                                    <td>
+                                        {% if utilisateur.last_login %}
+                                            {{ utilisateur.last_login|date:"d/m/Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">Jamais connecté</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% if utilisateur.date_embauche %}
+                                <tr>
+                                    <td class="fw-bold text-muted">Date d'embauche:</td>
+                                    <td>{{ utilisateur.date_embauche|date:"d/m/Y" }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>Statistiques
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="h4 text-primary mb-1">{{ demandes_count }}</div>
+                                        <small class="text-muted">Demandes créées</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="h4 text-success mb-1">{{ analyses_autorisees_count }}</div>
+                                        <small class="text-muted">Analyses autorisées</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Photo de profil -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-id-card me-2"></i>Photo de Profil
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    {% if utilisateur.photo %}
+                        <img src="{{ utilisateur.photo.url }}" alt="{{ utilisateur.get_full_name }}" 
+                             class="img-fluid rounded-circle mb-3" style="max-width: 150px;">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 150px; height: 150px;">
+                            <i class="fas fa-user fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                    <h5 class="mb-1">{{ utilisateur.get_full_name }}</h5>
+                    <p class="text-muted mb-0">{{ utilisateur.get_role_display }}</p>
+                </div>
+            </div>
+
+            <!-- Analyses autorisées -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-vial me-2"></i>Analyses Autorisées
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if utilisateur.analyses_autorisees.all %}
+                        <div class="list-group list-group-flush">
+                            {% for analyse in utilisateur.analyses_autorisees.all %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="fw-bold d-block">{{ analyse.nom }}</small>
+                                    <small class="text-muted">{{ analyse.code }}</small>
+                                </div>
+                                <span class="badge bg-category-{{ analyse.categorie|lower }}">{{ analyse.get_categorie_display }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0 fst-italic">Aucune analyse spécifique autorisée</p>
+                        <small class="text-muted">L'utilisateur peut réaliser toutes les analyses selon son rôle</small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i>Actions Rapides
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="mailto:{{ utilisateur.email }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-envelope me-1"></i>Envoyer un email
+                        </a>
+                        {% if utilisateur.telephone %}
+                        <a href="tel:{{ utilisateur.telephone }}" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-phone me-1"></i>Appeler
+                        </a>
+                        {% endif %}
+                        {% if not utilisateur.is_active %}
+                        <a href="{% url 'activer_utilisateur' utilisateur.id %}" class="btn btn-success btn-sm">
+                            <i class="fas fa-user-check me-1"></i>Activer l'utilisateur
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-role-admin { background-color: var(--danger) !important; }
+.bg-role-responsable_stock { background-color: var(--warning) !important; }
+.bg-role-technicien { background-color: var(--info) !important; }
+.bg-role-caissier { background-color: #6c757d !important; }
+.bg-role-specialiste { background-color: var(--success) !important; }
+</style>
+{% endblock %}

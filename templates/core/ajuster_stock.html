@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Ajuster le Stock</h1>
+        <div class="form-actions">
+            <a href="{% url 'suivie_stock' %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Informations de l'Article</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Article</div>
+                <div class="info-value">{{ article.nom }} ({{ article.code }})</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Stock actuel</div>
+                <div class="info-value">
+                    <strong>{{ article.quantite_stock }}</strong> {{ article.unite }}
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Seuil d'alerte</div>
+                <div class="info-value">{{ article.quantite_seuil }} {{ article.unite }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Statut</div>
+                <div class="info-value">
+                    {% if article.statut_stock == 'NORMAL' %}
+                        <span class="badge badge-success">Normal</span>
+                    {% elif article.statut_stock == 'ALERTE' %}
+                        <span class="badge badge-warning">Alerte</span>
+                    {% else %}
+                        <span class="badge badge-danger">Rupture</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" class="form-section">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-section">
+                <h3>Ajustement du Stock</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Type d'ajustement *</label>
+                    {{ form.type_ajustement }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Quantité *</label>
+                    {{ form.quantite }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Motif</label>
+                    {{ form.motif }}
+                    <small class="text-muted">Ex: Réception fournisseur, Utilisation quotidienne, etc.</small>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Prévisualisation</h3>
+                
+                <div class="preview-section">
+                    <div class="preview-item">
+                        <div class="preview-label">Stock actuel:</div>
+                        <div class="preview-value">{{ article.quantite_stock }} {{ article.unite }}</div>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-label">Ajustement:</div>
+                        <div class="preview-value" id="ajustementPreview">0 {{ article.unite }}</div>
+                    </div>
+                    <div class="preview-item total">
+                        <div class="preview-label">Nouveau stock:</div>
+                        <div class="preview-value" id="nouveauStockPreview">{{ article.quantite_stock }} {{ article.unite }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-check"></i> Confirmer l'ajustement
+            </button>
+            <a href="{% url 'suivie_stock' %}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeSelect = document.querySelector('select[name="type_ajustement"]');
+    const quantiteInput = document.querySelector('input[name="quantite"]');
+    const ajustementPreview = document.getElementById('ajustementPreview');
+    const nouveauStockPreview = document.getElementById('nouveauStockPreview');
+    const stockActuel = {{ article.quantite_stock }};
+    
+    function updatePreview() {
+        const type = typeSelect.value;
+        const quantite = parseInt(quantiteInput.value) || 0;
+        
+        let ajustement = quantite;
+        let nouveauStock = stockActuel;
+        
+        if (type === 'entree') {
+            ajustement = `+${quantite}`;
+            nouveauStock = stockActuel + quantite;
+        } else if (type === 'sortie') {
+            ajustement = `-${quantite}`;
+            nouveauStock = Math.max(0, stockActuel - quantite);
+        }
+        
+        ajustementPreview.textContent = `${ajustement} {{ article.unite }}`;
+        nouveauStockPreview.textContent = `${nouveauStock} {{ article.unite }}`;
+        
+        // Changer la couleur selon le nouveau stock
+        if (nouveauStock === 0) {
+            nouveauStockPreview.className = 'preview-value text-danger';
+        } else if (nouveauStock < {{ article.quantite_seuil }}) {
+            nouveauStockPreview.className = 'preview-value text-warning';
+        } else {
+            nouveauStockPreview.className = 'preview-value text-success';
+        }
+    }
+    
+    typeSelect.addEventListener('change', updatePreview);
+    quantiteInput.addEventListener('input', updatePreview);
+    
+    // Initial preview
+    updatePreview();
+});
+</script>
+{% endblock %}

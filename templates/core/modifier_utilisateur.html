@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block page_title %}Modifier l'Utilisateur{% endblock %}
+
+{% block header_actions %}
+<div class="btn-group">
+    <a href="{% url 'detail_utilisateur' utilisateur.id %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Retour
+    </a>
+    <a href="{% url 'gestion_utilisateurs' %}" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-list me-1"></i>Liste
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user-edit me-2"></i>Modifier l'Utilisateur : {{ utilisateur.get_full_name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Informations personnelles -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-id-card me-2"></i>Informations Personnelles
+                                </h6>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Prénom *</label>
+                                    {{ form.first_name }}
+                                    {% if form.first_name.errors %}
+                                    <div class="text-danger small">{{ form.first_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Nom *</label>
+                                    {{ form.last_name }}
+                                    {% if form.last_name.errors %}
+                                    <div class="text-danger small">{{ form.last_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Genre</label>
+                                    {{ form.genre }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">NNI</label>
+                                    {{ form.nni }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Photo de profil</label>
+                                    {{ form.photo }}
+                                    {% if utilisateur.photo %}
+                                    <div class="mt-2">
+                                        <img src="{{ utilisateur.photo.url }}" alt="Photo actuelle" 
+                                             class="img-thumbnail" style="max-width: 100px;">
+                                        <small class="text-muted d-block">Photo actuelle</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Informations de contact -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-address-book me-2"></i>Informations de Contact
+                                </h6>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Nom d'utilisateur *</label>
+                                    {{ form.username }}
+                                    {% if form.username.errors %}
+                                    <div class="text-danger small">{{ form.username.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Email *</label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                    <div class="text-danger small">{{ form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Téléphone</label>
+                                    {{ form.telephone }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Adresse</label>
+                                    {{ form.adresse }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <!-- Rôle et accès -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-user-shield me-2"></i>Rôle et Accès
+                                </h6>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Rôle *</label>
+                                    {{ form.role }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Date d'embauche</label>
+                                    <input type="date" name="date_embauche" class="form-control" 
+                                           value="{{ utilisateur.date_embauche|date:'Y-m-d' }}">
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" name="is_active" 
+                                           id="is_active" {% if utilisateur.is_active %}checked{% endif %}>
+                                    <label class="form-check-label" for="is_active">
+                                        Compte actif
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Analyses autorisées -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-vial me-2"></i>Analyses Autorisées
+                                </h6>
+                                <p class="text-muted small mb-3">
+                                    Sélectionnez les analyses que cet utilisateur peut réaliser.
+                                    Si aucune n'est sélectionnée, l'utilisateur pourra réaliser toutes les analyses selon son rôle.
+                                </p>
+                                
+                                <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                                    {% for analyse in form.analyses_autorisees.field.queryset %}
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="analyses_autorisees" value="{{ analyse.id }}"
+                                               id="analyse_{{ analyse.id }}"
+                                               {% if analyse in utilisateur.analyses_autorisees.all %}checked{% endif %}>
+                                        <label class="form-check-label small" for="analyse_{{ analyse.id }}">
+                                            {{ analyse.nom }} 
+                                            <small class="text-muted">({{ analyse.code }})</small>
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save me-1"></i>Enregistrer les modifications
+                                        </button>
+                                        <a href="{% url 'detail_utilisateur' utilisateur.id %}" class="btn btn-secondary">
+                                            <i class="fas fa-times me-1"></i>Annuler
+                                        </a>
+                                    </div>
+                                    {% if utilisateur.id != request.user.id %}
+                                    <button type="button" class="btn btn-outline-danger" 
+                                            onclick="confirmerSuppression()">
+                                        <i class="fas fa-trash me-1"></i>Supprimer
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation pour la suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation de suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur "<strong>{{ utilisateur.get_full_name }}</strong>" ?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Attention:</strong> Cette action est irréversible. 
+                    Toutes les données associées à cet utilisateur seront perdues.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <a href="{% url 'supprimer_utilisateur' utilisateur.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i>Supprimer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmerSuppression() {
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+// Validation côté client
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const firstName = document.querySelector('input[name="first_name"]').value.trim();
+        const lastName = document.querySelector('input[name="last_name"]').value.trim();
+        const username = document.querySelector('input[name="username"]').value.trim();
+        const email = document.querySelector('input[name="email"]').value.trim();
+        
+        if (!firstName || !lastName || !username || !email) {
+            e.preventDefault();
+            alert('Veuillez remplir tous les champs obligatoires (*)');
+            return false;
+        }
+    });
+});
+</script>
+
+<style>
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+    }
+    
+    .border {
+        border-color: #e9ecef !important;
+    }
+</style>
+{% endblock %}
+{% comment %} 
+<!-- Modal de confirmation pour la suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation de suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur "<strong>{{ utilisateur.get_full_name }}</strong>" ?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Attention:</strong> Cette action est irréversible. 
+                    Toutes les données associées à cet utilisateur seront perdues.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <a href="{% url 'supprimer_utilisateur' utilisateur.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i>Supprimer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endcomment %}

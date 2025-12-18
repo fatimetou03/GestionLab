@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- En-tête du dashboard -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Tableau de Bord</h1>
+        <div class="search-box">
+            <input type="text" class="search-input" placeholder="Search here...">
+            <button class="btn btn-primary">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-number">{{ stats.patients_total }}</div>
+            <div class="stat-label">Patients Total</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-number">{{ stats.demandes_nouvelles }}</div>
+            <div class="stat-label">Nouvelles Demandes</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <div class="stat-number">{{ stats.analyses_total }}</div>
+            <div class="stat-label">Types d'Analyses</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div class="stat-number">{{ stats.specialistes_total }}</div>
+            <div class="stat-label">Spécialistes</div>
+        </div>
+    </div>
+
+    <!-- Deux colonnes : Demandes récentes et Actions rapides -->
+    <div class="dashboard-grid">
+        <!-- Demandes récentes -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>Demandes Récentes</h3>
+            </div>
+            <div class="card-body">
+                {% if dernieres_demandes %}
+                <div class="demandes-list">
+                    {% for demande in dernieres_demandes %}
+                    <div class="demande-item">
+                        <div class="demande-info">
+                            <strong>{{ demande.numero_demande }}</strong>
+                            <span class="patient-name">{{ demande.nom_patient }}</span>
+                        </div>
+                        <div class="demande-statut">
+                            <span class="badge badge-{{ demande.statut|lower }}">{{ demande.get_statut_display }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="no-data">Aucune demande récente</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>Actions Rapides</h3>
+            </div>
+            <div class="card-body">
+                <div class="quick-actions">
+                    <a href="{% url 'nouvelle_demande_analyse' %}" class="quick-action">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Nouvelle Demande</span>
+                    </a>
+                    <a href="{% url 'gestion_utilisateurs' %}" class="quick-action">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Ajouter Utilisateur</span>
+                    </a>
+                    <a href="{% url 'ajouter_analyse' %}" class="quick-action">
+                        <i class="fas fa-vial"></i>
+                        <span>Nouvelle Analyse</span>
+                    </a>
+                    <a href="{% url 'suivie_stock' %}" class="quick-action">
+                        <i class="fas fa-boxes"></i>
+                        <span>Vérifier Stock</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Section Alertes Importantes -->
+    <div class="dashboard-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">
+                <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                ALERTES IMPORTANTES
+            </h3>
+            <span class="badge bg-danger">{{ alerts_total }}</span>
+        </div>
+        <div class="card-body p-0">
+            {% if alertes_importantes %}
+            <div class="list-group list-group-flush">
+                <!-- Alerte Stock Critique -->
+                {% if alertes_importantes.stock_critique %}
+                <div class="list-group-item list-group-item-action list-group-item-warning">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-boxes text-warning fa-lg me-3"></i>
+                            <div>
+                                <h6 class="mb-1 fw-bold">Stock Critique</h6>
+                                <p class="mb-1">{{ alertes_importantes.stock_critique }} article(s) en rupture de stock ou niveau critique</p>
+                                <small class="text-muted">Dernière mise à jour: {% now "H:i" %}</small>
+                            </div>
+                        </div>
+                        <a href="{% url 'suivie_stock' %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Alerte Demandes En Attente -->
+                {% if alertes_importantes.demandes_attente %}
+                <div class="list-group-item list-group-item-action list-group-item-info">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clock text-info fa-lg me-3"></i>
+                            <div>
+                                <h6 class="mb-1 fw-bold">Demandes en Attente</h6>
+                                <p class="mb-1">{{ alertes_importantes.demandes_attente }} demande(s) nécessitent votre attention</p>
+                                <small class="text-muted">Statut: En attente de traitement</small>
+                            </div>
+                        </div>
+                        <a href="{% url 'gestion_demandes_analyse' %}?statut=NOUVELLE" class="btn btn-info btn-sm">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Alerte Analyses Retard -->
+                {% if alertes_importantes.analyses_retard %}
+                <div class="list-group-item list-group-item-action list-group-item-danger">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-circle text-danger fa-lg me-3"></i>
+                            <div>
+                                <h6 class="mb-1 fw-bold">Analyses en Retard</h6>
+                                <p class="mb-1">{{ alertes_importantes.analyses_retard }} analyse(s) dépassent le délai prévu</p>
+                                <small class="text-muted">Action requise immédiatement</small>
+                            </div>
+                        </div>
+                        <a href="{% url 'gestion_demandes_analyse' %}?statut=EN_COURS" class="btn btn-danger btn-sm">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Alerte Maintenance -->
+                {% comment %} {% if alertes_importantes.maintenance %}
+                <div class="list-group-item list-group-item-action list-group-item-secondary">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-tools text-secondary fa-lg me-3"></i>
+                            <div>
+                                <h6 class="mb-1 fw-bold">Maintenance Programmée</h6>
+                                <p class="mb-1">Maintenance système prévue ce week-end</p>
+                                <small class="text-muted">Samedi 10:00 - 14:00</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#maintenanceModal">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endif %} {% endcomment %}
+
+                <!-- Alerte Performance -->
+                {% comment %} {% if alertes_importantes.performance %}
+                <div class="list-group-item list-group-item-action list-group-item-success">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-chart-line text-success fa-lg me-3"></i>
+                            <div>
+                                <h6 class="mb-1 fw-bold">Performance Optimale</h6>
+                                <p class="mb-1">Tous les systèmes fonctionnent normalement</p>
+                                <small class="text-muted">Dernier contrôle: {% now "H:i" %}</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-success">OK</span>
+                    </div>
+                </div>
+                {% endif %} {% endcomment %}
+            </div>
+            {% else %}
+            <div class="text-center p-4">
+                <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+                <h5 class="text-muted">Aucune alerte importante</h5>
+                <p class="text-muted mb-0">Tous les systèmes fonctionnent normalement</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <br><br>
+    <!-- Graphiques et statistiques avancées -->
+    <div class="dashboard-card full-width">
+        <div class="card-header">
+            <h3>Statistiques des Analyses par Catégorie</h3>
+        </div>
+        <div class="card-body">
+            <div class="stats-charts">
+                {% for categorie in analyses_par_categorie %}
+                <div class="chart-item">
+                    <div class="chart-label">{{ categorie.categorie }}</div>
+                    <div class="chart-bar">
+                        <div class="chart-fill" style="width: {{ categorie.total|add:10 }}%"></div>
+                    </div>
+                    <div class="chart-value">{{ categorie.total }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+
+</div>
+{% endblock %}

@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block page_title %}Détails de l'Analyse{% endblock %}
+
+{% block header_actions %}
+<div class="btn-group">
+    <a href="{% url 'gestion_analyses' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Retour
+    </a>
+    <a href="{% url 'modifier_analyse' analyse.id %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-edit me-1"></i>Modifier
+    </a>
+    <a href="{% url 'toggle_analyse_activation' analyse.id %}" class="btn {% if analyse.actif %}btn-warning{% else %}btn-success{% endif %} btn-sm">
+        {% if analyse.actif %}
+            <i class="fas fa-toggle-off me-1"></i>Désactiver
+        {% else %}
+            <i class="fas fa-toggle-on me-1"></i>Activer
+        {% endif %}
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid fade-in">
+    <div class="row">
+        <!-- Informations principales -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-vial me-2"></i>Informations de l'Analyse
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted" width="40%">Code:</td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">{{ analyse.code }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Nom:</td>
+                                    <td class="h5 text-primary">{{ analyse.nom }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Catégorie:</td>
+                                    <td>
+                                        <span class="badge bg-category-{{ analyse.categorie|lower }}">
+                                            {{ analyse.get_categorie_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Prix:</td>
+                                    <td class="h5 text-success">{{ analyse.prix }} MRU</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted" width="40%">Délai:</td>
+                                    <td>
+                                        <span class="badge bg-info fs-6">
+                                            {{ analyse.delai_total }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Unité:</td>
+                                    <td>
+                                        {% if analyse.unite_mesure %}
+                                            <span class="badge bg-secondary">{{ analyse.unite_mesure }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Statut:</td>
+                                    <td>
+                                        {% if analyse.actif %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>Active
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times-circle me-1"></i>Inactive
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Demandes:</td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ analyse.demandeanalyse_set.count }} demande(s)
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    {% if analyse.description %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6 class="fw-bold text-muted mb-2">Description:</h6>
+                            <div class="border rounded p-3 bg-light">
+                                {{ analyse.description|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Équipements et Réactifs -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-tools me-2"></i>Équipement Requis
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if analyse.equipement_requis %}
+                                <p class="mb-0">{{ analyse.equipement_requis }}</p>
+                            {% else %}
+                                <p class="text-muted mb-0 fst-italic">Aucun équipement spécifique requis</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-flask me-2"></i>Réactifs & Consommables
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if analyse.reactif_consommable %}
+                                <p class="mb-0">{{ analyse.reactif_consommable }}</p>
+                            {% else %}
+                                <p class="text-muted mb-0 fst-italic">Aucun réactif spécifique requis</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar - Informations complémentaires -->
+        <div class="col-lg-4">
+            <!-- Commentaires -->
+            {% if analyse.commentaire %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-comment me-2"></i>Commentaires
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ analyse.commentaire|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Spécialités associées -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-user-md me-2"></i>Spécialités Associées
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if specialites %}
+                        <div class="list-group list-group-flush">
+                            {% for specialite in specialites %}
+                            <a href="{% url 'detail_specialite' specialite.id %}" 
+                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                {{ specialite.nom }}
+                                <span class="badge bg-primary rounded-pill">{{ specialite.analyses_associees.count }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0 fst-italic">Aucune spécialité associée</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i>Actions Rapides
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'nouvelle_demande_analyse' %}?analyse={{ analyse.id }}" 
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i>Nouvelle demande avec cette analyse
+                        </a>
+                        <button class="btn btn-outline-info btn-sm" onclick="copierCode()">
+                            <i class="fas fa-copy me-1"></i>Copier le code
+                        </button>
+                        {% if not analyse.actif %}
+                        <a href="{% url 'toggle_analyse_activation' analyse.id %}" class="btn btn-success btn-sm">
+                            <i class="fas fa-toggle-on me-1"></i>Activer l'analyse
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Détails techniques -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-cogs me-2"></i>Détails Techniques
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded bg-light">
+                                <div class="h4 text-primary mb-1">{{ analyse.delai_jours }}</div>
+                                <small class="text-muted">Jours</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded bg-light">
+                                <div class="h4 text-info mb-1">{{ analyse.delai_heures }}</div>
+                                <small class="text-muted">Heures supplémentaires</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded bg-light">
+                                <div class="h4 text-success mb-1">{{ analyse.prix }}</div>
+                                <small class="text-muted">Prix (MRU)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded bg-light">
+                                <div class="h4 text-warning mb-1">{{ analyse.demandeanalyse_set.count }}</div>
+                                <small class="text-muted">Demandes totales</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historique des demandes récentes -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>Demandes Récentes
+                    </h5>
+                    <a href="{% url 'gestion_demandes_analyse' %}?analyse={{ analyse.id }}" 
+                       class="btn btn-sm btn-outline-primary">
+                        Voir toutes
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% with demandes_recentes=analyse.demandeanalyse_set.all|slice:":5" %}
+                        {% if demandes_recentes %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>N° Demande</th>
+                                        <th>Patient</th>
+                                        <th>Date</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for demande in demandes_recentes %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ demande.numero_demande }}</strong>
+                                        </td>
+                                        <td>{{ demande.nom_patient }}</td>
+                                        <td>{{ demande.date_demande|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ demande.statut|lower }}">
+                                                {{ demande.get_statut_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'detail_demande_analyse' demande.id %}" 
+                                                class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-2x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">Aucune demande récente pour cette analyse</p>
+                        </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation pour la suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation de suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'analyse "<strong>{{ analyse.nom }}</strong>" ?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Attention:</strong> Cette analyse est utilisée dans 
+                    <strong>{{ analyse.demandeanalyse_set.count }}</strong> demande(s). 
+                    La suppression est irréversible.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <a href="{% url 'supprimer_analyse' analyse.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i>Supprimer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copierCode() {
+    const code = '{{ analyse.code }}';
+    navigator.clipboard.writeText(code).then(function() {
+        // Afficher une notification de succès
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+        alert.style.zIndex = '1060';
+        alert.innerHTML = `
+            <i class="fas fa-check-circle me-2"></i>
+            Code <strong>${code}</strong> copié dans le presse-papier
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alert);
+        
+        // Supprimer automatiquement après 3 secondes
+        setTimeout(() => {
+            if (alert.parentNode) {
+                alert.parentNode.removeChild(alert);
+            }
+        }, 3000);
+    }).catch(function(err) {
+        console.error('Erreur lors de la copie: ', err);
+        alert('Erreur lors de la copie du code');
+    });
+}
+
+function confirmerSuppression() {
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+// Affichage conditionnel des alertes
+document.addEventListener('DOMContentLoaded', function() {
+    // Afficher un message si l'analyse est inactive
+    {% if not analyse.actif %}
+    const inactiveAlert = document.createElement('div');
+    inactiveAlert.className = 'alert alert-warning alert-dismissible fade show';
+    inactiveAlert.innerHTML = `
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Cette analyse est actuellement inactive.</strong> 
+        Elle n'apparaîtra pas dans la liste des analyses disponibles pour les nouvelles demandes.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.querySelector('.container-fluid').insertBefore(inactiveAlert, document.querySelector('.container-fluid').firstChild);
+    {% endif %}
+});
+</script>
+
+{% endblock %}

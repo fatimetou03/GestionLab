@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Gestion des Types d'Analyse</h1>
+        <div class="form-actions">
+            <a href="{% url 'ajouter_analyse' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nouvelle Analyse
+            </a>
+            <button class="btn btn-info" onclick="exporterAnalyses()">
+                <i class="fas fa-file-excel"></i> Exporter
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>Catégorie:</label>
+            <select class="form-control" onchange="filterTable()" id="categoryFilter">
+                <option value="">Toutes les catégories</option>
+                <option value="BIOCHIMIE">Biochimie</option>
+                <option value="HEMATOLOGIE">Hématologie</option>
+                <option value="MICROBIOLOGIE">Microbiologie</option>
+                <option value="IMMUNOLOGIE">Immunologie</option>
+                <option value="SEROLOGIE">Sérologie</option>
+                <option value="HORMONOLOGIE">Hormonologie</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Statut:</label>
+            <select class="form-control" onchange="filterTable()" id="statusFilter">
+                <option value="">Tous</option>
+                <option value="actif">Actif</option>
+                <option value="inactif">Inactif</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Recherche:</label>
+            <input type="text" class="form-control" placeholder="Nom, code, description..." onkeyup="filterTable()" id="searchInput">
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-vial"></i>
+            </div>
+            <div class="stat-number">{{ total_analyses }}</div>
+            <div class="stat-label">Analyses Total</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-number">{{ analyses_actives }}</div>
+            <div class="stat-label">Analyses Actives</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-tags"></i>
+            </div>
+            <div class="stat-number">{{ categories_count }}</div>
+            <div class="stat-label">Catégories</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-number">{{ prix_moyen }} MRU</div>
+            <div class="stat-label">Prix Moyen</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h2 class="table-title">Liste des Analyses</h2>
+            <div class="table-actions">
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="imprimerTable()">
+                        <i class="fas fa-print"></i> Imprimer
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="reinitialiserFiltres()">
+                        <i class="fas fa-sync"></i> Réinitialiser
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class='table-responsive'>
+            <table class="table" id="analysesTable">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Nom</th>
+                        <th>Catégorie</th>
+                        <th>Prix</th>
+                        <th>Délai</th>
+                        <th>Unité</th>
+                        <th>Équipement</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for analyse in analyses %}
+                    <tr data-category="{{ analyse.categorie }}" data-status="{% if analyse.actif %}actif{% else %}inactif{% endif %}">
+                        <td>
+                            <strong>{{ analyse.code }}</strong>
+                            {% if analyse.commentaire %}
+                            <br>
+                            <small class="text-muted" title="{{ analyse.commentaire }}">
+                                <i class="fas fa-info-circle"></i> Info
+                            </small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="analyse-info">
+                                <strong>{{ analyse.nom }}</strong>
+                                {% if analyse.description %}
+                                <br>
+                                <small class="text-muted">{{ analyse.description|truncatewords:10 }}</small>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-category-{{ analyse.categorie|lower }}">
+                                {{ analyse.get_categorie_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>{{ analyse.prix }} MRU</strong>
+                        </td>
+                        <td>
+                            <span class="delai-text">
+                                {{ analyse.delai_total }}
+                            </span>
+                            {% if analyse.delai_heures > 0 %}
+                            <br>
+                            <small class="text-muted">{{ analyse.delai_jours }}j {{ analyse.delai_heures }}h</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ analyse.unite_mesure|default:"-" }}</td>
+                        <td>
+                            {% if analyse.equipement_requis %}
+                                <small>{{ analyse.equipement_requis|truncatewords:3 }}</small>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if analyse.actif %}
+                            <span class="badge badge-success">
+                                <i class="fas fa-check"></i> Actif
+                            </span>
+                            {% else %}
+                            <span class="badge badge-danger">
+                                <i class="fas fa-times"></i> Inactif
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="table-actions-cell">
+                            <div class="btn-group">
+                                <a href="{% url 'modifier_analyse' analyse.id %}" class="btn btn-primary btn-sm" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'detail_analyse' analyse.id %}" class="btn btn-info btn-sm" title="Détails">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'toggle_analyse_activation' analyse.id %}" class="btn {% if analyse.actif %}btn-warning{% else %}btn-success{% endif %} btn-sm">
+                                    {% if analyse.actif %}
+                                        <i class="fas fa-toggle-off me-1"></i>Désactiver
+                                    {% else %}
+                                        <i class="fas fa-toggle-on me-1"></i>Activer
+                                    {% endif %}
+                                </a>
+                                <button type="button" class="btn btn-danger btn-sm" title="Supprimer"
+                                        onclick="confirmDelete('{{ analyse.nom }}', '{% url 'supprimer_analyse' analyse.id %}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center no-data">
+                            <i class="fas fa-flask fa-2x mb-2" style="color: #6c757d;"></i>
+                            <br>
+                            Aucune analyse trouvée
+                            <br>
+                            <a href="{% url 'ajouter_analyse' %}" class="btn btn-success btn-sm mt-2">
+                                <i class="fas fa-plus"></i> Ajouter la première analyse
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+
+    <!-- Graphique des catégories -->
+    <div class="chart-section">
+        <div class="chart-card">
+            <h3>Répartition par Catégorie</h3>
+            <div class="chart-container">
+                {% for categorie in categories_stats %}
+                <div class="chart-item">
+                    <div class="chart-label">{{ categorie.categorie }}</div>
+                    <div class="chart-bar">
+                        <div class="chart-fill" style="width: {{ categorie.pourcentage }}%"></div>
+                    </div>
+                    <div class="chart-value">{{ categorie.total }} ({{ categorie.pourcentage }}%)</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirmation de suppression</h3>
+        <p>Êtes-vous sûr de vouloir supprimer l'analyse "<span id="itemName"></span>" ?</p>
+        <p class="text-danger">
+            <small>
+                <i class="fas fa-exclamation-triangle"></i>
+                Attention: Cette analyse pourrait être utilisée dans des demandes existantes.
+            </small>
+        </p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const category = document.getElementById('categoryFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    
+    const rows = document.querySelectorAll('#analysesTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const rowCategory = row.getAttribute('data-category');
+        const rowStatus = row.getAttribute('data-status');
+        
+        const matchSearch = text.includes(search);
+        const matchCategory = !category || rowCategory === category;
+        const matchStatus = !status || rowStatus === status;
+        
+        row.style.display = (matchSearch && matchCategory && matchStatus) ? '' : 'none';
+    });
+}
+
+function confirmDelete(name, url) {
+    document.getElementById('itemName').textContent = name;
+    document.getElementById('confirmDelete').onclick = function() {
+        window.location.href = url;
+    };
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function exporterAnalyses() {
+    alert('Export des analyses en cours...');
+    // Implémentation future pour l'export Excel/PDF
+}
+
+function imprimerTable() {
+    window.print();
+}
+
+function reinitialiserFiltres() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    filterTable();
+}
+
+// Tri des colonnes
+document.addEventListener('DOMContentLoaded', function() {
+    const headers = document.querySelectorAll('#analysesTable th');
+    headers.forEach((header, index) => {
+        if (index < 8) { // Exclure la colonne Actions
+            header.style.cursor = 'pointer';
+            header.addEventListener('click', () => {
+                sortTable(index);
+            });
+        }
+    });
+});
+
+function sortTable(columnIndex) {
+    alert('Tri de la colonne ' + (columnIndex + 1) + ' - Fonctionnalité à implémenter');
+}
+</script>
+{% endblock %}
+
+{% comment %} {% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Type des Analyses</h1>
+        <div class="form-actions">
+            <a href="{% url 'ajouter_analyse' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nouvelle Analyse
+            </a>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h2 class="table-title">Liste des Analyses</h2>
+            <div class="table-actions">
+                <input type="text" class="search-input" placeholder="Search here...">
+            </div>
+        </div>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Nom</th>
+                    <th>Catégorie</th>
+                    <th>Prix</th>
+                    <th>Délai</th>
+                    <th>Unité</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for analyse in analyses %}
+                <tr>
+                    <td><strong>{{ analyse.code }}</strong></td>
+                    <td>{{ analyse.nom }}</td>
+                    <td>
+                        <span class="badge badge-info">{{ analyse.get_categorie_display }}</span>
+                    </td>
+                    <td>{{ analyse.prix }} MRU</td>
+                    <td>{{ analyse.delai_total }}</td>
+                    <td>{{ analyse.unite_mesure|default:"-" }}</td>
+                    <td>
+                        {% if analyse.actif %}
+                        <span class="badge badge-success">Actif</span>
+                        {% else %}
+                        <span class="badge badge-danger">Inactif</span>
+                        {% endif %}
+                    </td>
+                    <td class="table-actions-cell">
+                        <a href="#" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="#" class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center no-data">
+                        Aucune analyse trouvée
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %} {% endcomment %}

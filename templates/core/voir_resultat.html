@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Résultat d'Analyse</h1>
+        <div class="form-actions">
+            <a href="{% url 'detail_demande_analyse' ligne.demande.id %}" class="btn btn-danger">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-section">
+            <h3>Informations de l'Analyse</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Analyse</div>
+                    <div class="info-value">{{ ligne.analyse.nom }} ({{ ligne.analyse.code }})</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Patient</div>
+                    <div class="info-value">{{ ligne.demande.nom_patient }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Demande</div>
+                    <div class="info-value">{{ ligne.demande.numero_demande }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Technicien</div>
+                    <div class="info-value">
+                        {% if ligne.technicien %}
+                            {{ ligne.technicien.get_full_name }}
+                        {% else %}
+                            <span class="text-muted">Non assigné</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date de réalisation</div>
+                    <div class="info-value">
+                        {% if ligne.date_realisation %}
+                            {{ ligne.date_realisation|date:"d/m/Y H:i" }}
+                        {% else %}
+                            <span class="text-muted">Non réalisée</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Résultats</h3>
+        
+        <div class="resultats-section">
+            <div class="resultat-item">
+                <div class="resultat-label">Résultat</div>
+                <div class="resultat-value">
+                    {% if ligne.resultat %}
+                        {{ ligne.resultat|linebreaks }}
+                    {% else %}
+                        <span class="text-muted">Aucun résultat saisi</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if ligne.valeur_normale %}
+            <div class="resultat-item">
+                <div class="resultat-label">Valeur normale de référence</div>
+                <div class="resultat-value">{{ ligne.valeur_normale }}</div>
+            </div>
+            {% endif %}
+            
+            {% if ligne.commentaire_technicien %}
+            <div class="resultat-item">
+                <div class="resultat-label">Commentaire du technicien</div>
+                <div class="resultat-value">{{ ligne.commentaire_technicien|linebreaks }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-actions" style="margin-top: 2rem;">
+        <a href="{% url 'detail_demande_analyse' ligne.demande.id %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Retour à la demande
+        </a>
+    </div>
+</div>
+{% endblock %}

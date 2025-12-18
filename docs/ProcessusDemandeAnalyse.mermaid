@@ -1,0 +1,20 @@
+flowchart TD
+    A[Début Processus] --> B[Saisie Demande Analyse]
+    B --> C{Vérification<br>complétude}
+    C -->|Données incomplètes| D[Compléter informations]
+    D --> C
+    C -->|Données complètes| E[Génération numéro demande]
+    E --> F[Assignation aux techniciens]
+    F --> G{Réalisation analyses}
+    G -->|Analyses terminées| H[Saisie résultats]
+    H --> I{Vérification<br>conformité résultats}
+    I -->|Non conforme| J[Correction résultats]
+    J --> I
+    I -->|Conforme| K[Soumission validation]
+    K --> L[Validation biologiste]
+    L --> M{Résultats validés?}
+    M -->|Non| N[Rejet avec commentaires]
+    N --> J
+    M -->|Oui| O[Génération rapport final]
+    O --> P[Notification patient]
+    P --> Q[Fin processus]

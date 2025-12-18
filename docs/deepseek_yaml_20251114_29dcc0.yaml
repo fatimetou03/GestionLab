@@ -1,0 +1,17 @@
+Backend:
+  Framework: Django 4.2
+  Langage: Python 3.11
+  Base de données: PostgreSQL
+  ORM: Django ORM
+
+Frontend:
+  HTML5: Structure sémantique
+  CSS3: Bootstrap 5 + Custom
+  JavaScript: Vanilla JS + APIs
+  Icons: Bootstrap Icons
+
+Sécurité:
+  Authentification: Django Auth
+  Autorisation: RBAC (Role-Based)
+  Validation: Django Forms
+  Protection: CSRF, XSS, SQL Injection

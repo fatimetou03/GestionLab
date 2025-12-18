@@ -1,0 +1,107 @@
+classDiagram
+    class Utilisateur {
+        +username: String
+        +email: String
+        +first_name: String
+        +last_name: String
+        +genre: Char
+        +telephone: String
+        +role: Char
+        +nni: String
+        +date_embauche: Date
+        +photo: Image
+        +is_active: Boolean
+        +analyses_autorisees: ManyToMany
+        +get_full_name()
+        +get_role_display()
+    }
+    
+    class Laboratoire {
+        +nom: String
+        +numero_identification: String
+        +adresse: Text
+        +telephone: String
+        +email: String
+        +directeur: ForeignKey
+        +logo: Image
+        +horaires_ouverture: Text
+        +date_creation: Date
+    }
+    
+    class TypeAnalyse {
+        +nom: String
+        +code: String
+        +categorie: Char
+        +description: Text
+        +prix: Decimal
+        +delai_jours: Integer
+        +delai_heures: Integer
+        +unite_mesure: Char
+        +equipement_requis: String
+        +reactif_consommable: String
+        +commentaire: Text
+        +actif: Boolean
+        +delai_total() Property
+    }
+    
+    class Specialite {
+        +nom: String
+        +code: String
+        +description: Text
+        +responsable: ForeignKey
+        +analyses_associees: ManyToMany
+        +date_creation: DateTime
+    }
+    
+    class DemandeAnalyse {
+        +numero_demande: String
+        +nom_demandeur: String
+        +telephone_demandeur: String
+        +nom_patient: String
+        +genre_patient: Char
+        +adresse_patient: Text
+        +date_naissance_patient: Date
+        +renseignements_cliniques: Text
+        +statut: Char
+        +date_demande: DateTime
+        +created_by: ForeignKey
+        +analyses: ManyToMany via LigneDemandeAnalyse
+        +total_prix() Property
+        +save() Override
+    }
+    
+    class LigneDemandeAnalyse {
+        +demande: ForeignKey
+        +analyse: ForeignKey
+        +resultat: Text
+        +valeur_normale: String
+        +commentaire_technicien: Text
+        +date_realisation: DateTime
+        +technicien: ForeignKey
+    }
+    
+    class Article {
+        +code: String
+        +nom: String
+        +categorie: Char
+        +quantite_stock: Integer
+        +quantite_seuil: Integer
+        +unite: String
+        +fournisseur: String
+        +date_derniere_commande: Date
+        +actif: Boolean
+        +statut_stock() Property
+        +pourcentage_stock() Property
+    }
+    
+    Utilisateur "1" -- "*" DemandeAnalyse : created_by
+    Utilisateur "1" -- "*" Specialite : responsable
+    Utilisateur "1" -- "*" LigneDemandeAnalyse : technicien
+    Utilisateur "*" -- "*" TypeAnalyse : analyses_autorisees
+    
+    Specialite "*" -- "*" TypeAnalyse : analyses_associees
+    
+    DemandeAnalyse "1" -- "*" LigneDemandeAnalyse : lignes
+    TypeAnalyse "1" -- "*" LigneDemandeAnalyse : analyse
+    
+    Laboratoire "1" -- "1" Utilisateur : directeur

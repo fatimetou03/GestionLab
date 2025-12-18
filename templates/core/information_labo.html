@@ -1,0 +1,559 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Information du Laboratoire</h1>
+        <div class="form-actions">
+            <a href="{% url 'modifier_information_labo' %}" 
+                class="btn {% if request.user.is_superuser or request.user.role == 'ADMIN' %}btn-primary{%else%}disabled
+            {% endif %}">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <!-- Informations du laboratoire -->
+        <div class="form-section w-100">
+            <div class="section-header">
+                <h3><i class="fas fa-info-circle"></i> À PROPOS DU LABORATOIRE</h3>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-hospital"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">NOM DU LABORATOIRE</div>
+                        <div class="info-value">{{ laboratoire.nom }}</div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">NUMÉRO D'IDENTIFICATION</div>
+                        <div class="info-value">{{ laboratoire.numero_identification }}</div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">ADRESSE</div>
+                        <div class="info-value">{{ laboratoire.adresse }}</div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">TÉLÉPHONE</div>
+                        <div class="info-value">{{ laboratoire.telephone }}</div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">EMAIL</div>
+                        <div class="info-value">{{ laboratoire.email }}</div>
+                    </div>
+                </div>
+
+                {% if laboratoire.site_web %}
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">SITE WEB</div>
+                        <div class="info-value">{{ laboratoire.site_web }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques rapides -->
+    <div class="stats-section">
+        <div class="section-header">
+            <h3><i class="fas fa-chart-line"></i> STATISTIQUES EN TEMPS RÉEL(Ajourdhui Vs Hier)</h3>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #3498db;">
+                    <i class="fas fa-file-medical"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ demandes_nouvelles|default:"0" }}</div>
+                    <div class="stat-label">Nouvelles demandes</div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> {{pourcentage_demandes_nouvelles}}%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #27ae60;">
+                    <i class="fas fa-vial"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ analyses_realisees|default:"0" }}</div>
+                    <div class="stat-label">Analyses réalisées</div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> {{pourcentage_analyses_realisees}}%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #e74c3c;">
+                    <i class="fas fa-user-injured"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ patients_total|default:"0" }}</div>
+                    <div class="stat-label">Patients ajourdhui</div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i> {{pourcentage_patients_total}}%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #f39c12;">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ analyses_en_cours|default:"0" }}</div>
+                    <div class="stat-label">Analyses en cours</div>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i> {{pourcentage_analyses_en_cours}}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.form-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.section-header {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.section-header h3 {
+    color: #2c3e50;
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+.section-header h3 i {
+    margin-right: 10px;
+    color: #3498db;
+}
+
+/* Grid des informations */
+.info-grid {
+    display: grid;
+    gap: 15px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+    transition: transform 0.2s ease;
+}
+
+.info-item:hover {
+    transform: translateY(-2px);
+}
+
+.info-icon {
+    width: 50px;
+    height: 50px;
+    background: #3498db;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.info-content {
+    flex: 1;
+}
+
+.info-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.info-value {
+    font-size: 1rem;
+    color: #2c3e50;
+    font-weight: 500;
+}
+.form-row {
+    display: contents;}
+/* Menu dashboard */
+.dashboard-menu {
+    display: grid;
+    gap: 10px;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+    position: relative;
+}
+
+.menu-item:hover {
+    background: #e9ecef;
+    border-color: #3498db;
+    transform: translateY(-2px);
+    text-decoration: none;
+    color: inherit;
+}
+
+.menu-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.menu-content {
+    flex: 1;
+}
+
+.menu-title {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 2px;
+}
+
+.menu-subtitle {
+    display: block;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.menu-badge {
+    margin-left: auto;
+}
+
+.menu-badge .badge {
+    font-size: 0.7rem;
+}
+
+/* Statistiques */
+.stats-section {
+    margin-top: 30px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-left: 4px solid #3498db;
+    display: flex;
+    align-items: center;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 20px;
+    color: white;
+    font-size: 1.8rem;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 8px;
+}
+
+.stat-trend {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.stat-trend.up {
+    background: #d4edda;
+    color: #155724;
+}
+
+.stat-trend.down {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Alertes */
+.alerts-section {
+    margin-top: 30px;
+}
+
+.alerts-grid {
+    display: grid;
+    gap: 15px;
+}
+
+.alert-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.alert-item.warning {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+}
+
+.alert-item.info {
+    background: #d1ecf1;
+    border-color: #17a2b8;
+    color: #0c5460;
+}
+
+.alert-item.success {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+}
+
+.alert-item i {
+    font-size: 1.5rem;
+    margin-right: 15px;
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-title {
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.alert-message {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.alert-action {
+    background: rgba(0,0,0,0.1);
+    padding: 5px 15px;
+    border-radius: 20px;
+    text-decoration: none;
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.alert-action:hover {
+    background: rgba(0,0,0,0.2);
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .info-item, .menu-item, .stat-card, .alert-item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .info-icon, .menu-icon, .stat-icon {
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+    
+    .menu-badge {
+        margin-left: 0;
+        margin-top: 10px;
+    }
+}
+
+/* Animation */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
+{% comment %} {% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Information du Labo</h1>
+        <div class="form-actions">
+            <a href="{% url 'modifier_information_labo' %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-section">
+            <h3>À PROPOS DE NOUS</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">NUMERO D'IDENTIFICATION DU LABORATOIRE</div>
+                    <div class="info-value">{{ laboratoire.numero_identification }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">OUR LOCATION</div>
+                    <div class="info-value">{{ laboratoire.adresse }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">PHONE</div>
+                    <div class="info-value">{{ laboratoire.telephone }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">EMAIL</div>
+                    <div class="info-value">{{ laboratoire.email }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Dashboard</h3>
+            
+            <div class="dashboard-menu">
+                <div class="menu-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Session des notifications</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-table"></i>
+                    <span>Indemnisation du tablo</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Module de mode</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Gestion des notifications</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-phone"></i>
+                    <span>Adresse des Téléphones</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques rapides -->
+    <div class="stats-grid" style="margin-top: 2rem;">
+        <div class="stat-card">
+            <div class="stat-number">{{ demandes_nouvelles }}</div>
+            <div class="stat-label">Demandes aujourd'hui</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ analyses_realisees }}</div>
+            <div class="stat-label">Analyses ce mois</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ patients_total }}</div>
+            <div class="stat-label">Patients total</div>
+        </div>
+    </div>
+</div>
+{% endblock %} {% endcomment %}
